@@ -1,0 +1,156 @@
+/*
+ * Escapades Jet Privé — jetons de conception
+ *
+ * The site runs two visual registers and switches between them exactly once.
+ *
+ *   Registre A (default)  — the sell. Limestone, deep marine, brass.
+ *                           Reference points: Aman, Le Collectionist, Cereal.
+ *
+ *   Registre B ([data-registre="refus"]) — the refusal, on /resultats only.
+ *                           A French administrative document: institutional grey,
+ *                           tight ink, one stamped red. No photography, no warmth.
+ *
+ * The site commits to a light ground in both registers. That is a decision, not an
+ * omission: a luxury brochure has no dark mode, and Register B's whole conceit is
+ * that it reads like paper you have been handed across a counter.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------------------------------------------------------------- *
+   * REGISTRE A — l'argumentaire                                       *
+   * ---------------------------------------------------------------- */
+
+  /* Grounds. Limestone and sand — Riviera architecture, not cream. */
+  --paper: #f5f3ee;
+  --ground: #e7e3dc;
+  --ground-warm: #ddd7cc;
+
+  /* The deep field, for full-bleed blocks and the footer. */
+  --marine: #16323f;
+  --marine-deep: #0d212b;
+
+  /* Ink. Slightly green-biased black — never pure #000. */
+  --ink: #1a1d1c;
+  --ink-2: #55595a;
+  --ink-3: #8a8d8a;
+  --ink-on-marine: #e8e4dc;
+  --ink-2-on-marine: #a8b3b7;
+
+  /* The single accent. Brass, not gold — restraint reads as money. */
+  --brass: #9a7b4f;
+  --brass-light: #b99a6d;
+
+  --rule: #cfc9bf;
+  --rule-soft: #ded9d1;
+  --rule-on-marine: #2c4c5a;
+
+  /* ---------------------------------------------------------------- *
+   * REGISTRE B — le refus                                             *
+   * ---------------------------------------------------------------- */
+
+  --refus-ground: #ececea;
+  --refus-paper: #f7f7f5;
+  --refus-ink: #111312;
+  --refus-ink-2: #4b4e4d;
+  --refus-ink-3: #82857f;
+  --refus-rule: #c9c9c3;
+  --refus-rule-soft: #dcdcd6;
+
+  /* The stamp. A deep administrative red — a refusal, not an error. */
+  --refus-red: #a81228;
+  --refus-red-wash: #a812281a;
+
+  /* ---------------------------------------------------------------- *
+   * TYPOGRAPHIE                                                       *
+   * ---------------------------------------------------------------- */
+
+  /* Bodoni Moda: the fashion-masthead didone. Display only, never body —
+     its hairlines disappear below ~24px. */
+  --f-display: 'Bodoni Moda Variable', 'Bodoni Moda', Didot, 'Bodoni MT', Georgia, serif;
+
+  /* Archivo: quiet grotesque, wide weight range, solid French diacritics. */
+  --f-body: 'Archivo Variable', Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* Plex Mono: instrument readout. Labels, data, the search sequence. */
+  --f-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Fluid type scale, ~1.25 ratio at rest, opening up on wide viewports. */
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-base: 1rem;
+  --t-md: clamp(1.0625rem, 0.4vw + 0.97rem, 1.1875rem);
+  --t-lg: clamp(1.25rem, 0.8vw + 1.1rem, 1.5rem);
+  --t-xl: clamp(1.6rem, 1.6vw + 1.3rem, 2.25rem);
+  --t-2xl: clamp(2.1rem, 3vw + 1.5rem, 3.25rem);
+  --t-3xl: clamp(2.8rem, 6vw + 1.4rem, 5.5rem);
+  --t-4xl: clamp(3.6rem, 11vw + 1rem, 9rem);
+
+  --lh-tight: 1.04;
+  --lh-snug: 1.22;
+  --lh-body: 1.62;
+
+  --ls-tight: -0.02em;
+  --ls-label: 0.14em;
+
+  /* ---------------------------------------------------------------- *
+   * ESPACEMENT & MISE EN PAGE                                         *
+   * ---------------------------------------------------------------- */
+
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
+  --s-9: 7rem;
+  --s-10: 10rem;
+
+  /* Running text stays near 65 characters. */
+  --measure: 34rem;
+  --width-page: 78rem;
+  --width-narrow: 46rem;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+
+  --section-gap: clamp(4.5rem, 10vw, 9rem);
+
+  /* ---------------------------------------------------------------- *
+   * MOUVEMENT                                                         *
+   * ---------------------------------------------------------------- */
+
+  /* Slow and expensive in Register A. Register B overrides to near-instant. */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur: 420ms;
+  --dur-slow: 900ms;
+}
+
+/* -------------------------------------------------------------------- *
+ * REGISTRE B — applied to <body data-registre="refus"> on /resultats.   *
+ * Remaps the shared token names so components inherit the refusal       *
+ * palette without knowing which register they are rendering in.         *
+ * -------------------------------------------------------------------- */
+
+[data-registre='refus'] {
+  --paper: var(--refus-paper);
+  --ground: var(--refus-ground);
+  --ground-warm: var(--refus-ground);
+
+  --ink: var(--refus-ink);
+  --ink-2: var(--refus-ink-2);
+  --ink-3: var(--refus-ink-3);
+
+  --brass: var(--refus-red);
+  --brass-light: var(--refus-red);
+
+  --rule: var(--refus-rule);
+  --rule-soft: var(--refus-rule-soft);
+
+  /* The marketing department has left the room. */
+  --dur: 200ms;
+  --dur-slow: 320ms;
+}

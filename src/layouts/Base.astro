@@ -1,0 +1,65 @@
+---
+import { SITE } from '~/consts';
+
+// Fonts are self-hosted rather than pulled from the Google Fonts CDN: this is a
+// French site for a French audience, and the CDN transfers visitor IPs to Google.
+// The variable packages expose weight-axis entrypoints; their subsets are gated by
+// unicode-range, so a French visitor never fetches the Cyrillic faces. Italic is
+// pulled only for Bodoni, which needs it for the masthead.
+import '@fontsource-variable/bodoni-moda/wght.css';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
+import '@fontsource-variable/archivo/wght.css';
+// Plex Mono is static, so here we can take the latin cuts and nothing else.
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+
+import '~/styles/tokens.css';
+import '~/styles/base.css';
+
+interface Props {
+  titre: string;
+  description: string;
+  /** Switches the page to the refusal palette. Only /resultats sets this. */
+  registre?: 'vente' | 'refus';
+  /** Keep search engines away from pages that only make sense in sequence. */
+  noindex?: boolean;
+}
+
+const { titre, description, registre = 'vente', noindex = false } = Astro.props;
+
+const titreComplet = titre === SITE.nom ? titre : `${titre} — ${SITE.nom}`;
+const canonique = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique.href} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.nom} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={titreComplet} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique.href} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#e7e3dc" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+
+  <body data-registre={registre}>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <slot name="entete" />
+    <main id="contenu">
+      <slot />
+    </main>
+    <slot name="pied" />
+  </body>
+</html>

@@ -7,6 +7,12 @@
 node_modules/
 dist/
 
+# Astro
+.astro/
+.vercel/
+.env
+.env.production
+
 # Compiled Java class files
 *.class
 

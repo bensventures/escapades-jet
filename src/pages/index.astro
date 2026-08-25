@@ -1,0 +1,154 @@
+---
+import Base from '~/layouts/Base.astro';
+import { SITE } from '~/consts';
+
+// Phase 00 — socle. This page exists to prove the pipeline builds and the two
+// registers resolve. Phase 01 replaces it with the real accueil.
+---
+
+<Base
+  titre={SITE.nom}
+  description="Affrètement de jets privés au départ de Paris, Nice et Cannes. Départ immédiat, sans file d'attente."
+>
+  <section class="socle">
+    <div class="page stack">
+      <p class="label">Phase 00 · Socle</p>
+      <h1 class="display">{SITE.accroche}</h1>
+      <p class="measure intro">
+        Le socle est en place : jetons de conception, typographie, mise en page. La page d’accueil
+        arrive en phase 01.
+      </p>
+
+      <div class="echantillon">
+        <div class="ech">
+          <span class="label">Bodoni Moda</span>
+          <span class="display ech-a">Escapade</span>
+        </div>
+        <div class="ech">
+          <span class="label">Archivo</span>
+          <span class="ech-b">Départ immédiat, sans compromis</span>
+        </div>
+        <div class="ech">
+          <span class="label">IBM Plex Mono</span>
+          <span class="ech-c">LBG → IBZ · 01:55 · 6 PAX</span>
+        </div>
+      </div>
+
+      <div class="registres">
+        <div class="registre registre--a">
+          <span class="label">Registre A — la vente</span>
+          <div class="pastilles">
+            <i style="background: var(--paper)"></i>
+            <i style="background: var(--ground)"></i>
+            <i style="background: var(--ground-warm)"></i>
+            <i style="background: var(--marine)"></i>
+            <i style="background: var(--brass)"></i>
+            <i style="background: var(--ink)"></i>
+          </div>
+        </div>
+        <div class="registre registre--b" data-registre="refus">
+          <span class="label">Registre B — le refus</span>
+          <div class="pastilles">
+            <i style="background: var(--refus-paper)"></i>
+            <i style="background: var(--refus-ground)"></i>
+            <i style="background: var(--refus-rule)"></i>
+            <i style="background: var(--refus-ink-2)"></i>
+            <i style="background: var(--refus-red)"></i>
+            <i style="background: var(--refus-ink)"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .socle {
+    padding-block: var(--s-9);
+  }
+
+  .socle .page {
+    gap: var(--s-5);
+    align-items: start;
+  }
+
+  .label {
+    color: var(--brass);
+  }
+
+  h1 {
+    font-size: var(--t-3xl);
+  }
+
+  .intro {
+    font-size: var(--t-md);
+    color: var(--ink-2);
+  }
+
+  .echantillon {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+    width: 100%;
+  }
+
+  .ech {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+  }
+
+  .ech .label {
+    color: var(--ink-3);
+  }
+
+  .ech-a {
+    font-size: var(--t-2xl);
+  }
+
+  .ech-b {
+    font-size: var(--t-lg);
+  }
+
+  .ech-c {
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    letter-spacing: 0.04em;
+  }
+
+  .registres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--s-4);
+    margin-top: var(--s-6);
+    width: 100%;
+  }
+
+  .registre {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+
+  .registre .label {
+    color: var(--ink-3);
+  }
+
+  .pastilles {
+    display: flex;
+    gap: 2px;
+  }
+
+  .pastilles i {
+    display: block;
+    flex: 1;
+    height: 2.5rem;
+    border: 1px solid var(--rule-soft);
+  }
+</style>
