@@ -6,7 +6,12 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://escapadesjetprive.fr',
   output: 'static',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // /resultats is noindex — listing it in the sitemap would contradict that.
+      filter: (page) => !page.includes('/resultats'),
+    }),
+  ],
   build: {
     // Trailing-slash-free URLs, so /resultats stays clean when we append query params.
     format: 'file',

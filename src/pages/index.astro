@@ -1,154 +1,505 @@
 ---
 import Base from '~/layouts/Base.astro';
-import { SITE } from '~/consts';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import ChampVisuel from '~/components/ChampVisuel.astro';
+import CarteDestination from '~/components/CarteDestination.astro';
+import Recherche from '~/components/Recherche.astro';
+import { SITE, AEROPORTS } from '~/consts';
+import { DESTINATIONS } from '~/data/destinations';
+import { FLOTTE } from '~/data/flotte';
+import { TEMOIGNAGES } from '~/data/temoignages';
 
-// Phase 00 — socle. This page exists to prove the pipeline builds and the two
-// registers resolve. Phase 01 replaces it with the real accueil.
+const [vedette, ...autres] = DESTINATIONS;
 ---
 
 <Base
   titre={SITE.nom}
-  description="Affrètement de jets privés au départ de Paris, Nice et Cannes. Départ immédiat, sans file d'attente."
+  description="Le guide des escapades en jet privé au départ de France. Où partir depuis Paris, Nice ou Cannes, et pour combien de temps."
 >
-  <section class="socle">
-    <div class="page stack">
-      <p class="label">Phase 00 · Socle</p>
-      <h1 class="display">{SITE.accroche}</h1>
-      <p class="measure intro">
-        Le socle est en place : jetons de conception, typographie, mise en page. La page d’accueil
-        arrive en phase 01.
+  <Entete slot="entete" survol />
+
+  <!-- ============================ HERO ============================ -->
+  <ChampVisuel haut="#4a6f82" bas="#0d212b" voile={0.5} class="hero">
+    <div class="page hero__inner">
+      <p class="label hero__eyebrow">Guide d’escapades · France</p>
+
+      <h1 class="display hero__titre">
+        Le monde,<br />à <em>trois heures</em> de vol.
+      </h1>
+
+      <p class="hero__sous">
+        Chaque saison, nous étudions les destinations qui valent le déplacement au départ des
+        terrains français. Dites-nous d’où vous partez et combien de jours vous avez devant vous —
+        nous nous chargeons de l’idée.
       </p>
 
-      <div class="echantillon">
-        <div class="ech">
-          <span class="label">Bodoni Moda</span>
-          <span class="display ech-a">Escapade</span>
-        </div>
-        <div class="ech">
-          <span class="label">Archivo</span>
-          <span class="ech-b">Départ immédiat, sans compromis</span>
-        </div>
-        <div class="ech">
-          <span class="label">IBM Plex Mono</span>
-          <span class="ech-c">LBG → IBZ · 01:55 · 6 PAX</span>
-        </div>
-      </div>
-
-      <div class="registres">
-        <div class="registre registre--a">
-          <span class="label">Registre A — la vente</span>
-          <div class="pastilles">
-            <i style="background: var(--paper)"></i>
-            <i style="background: var(--ground)"></i>
-            <i style="background: var(--ground-warm)"></i>
-            <i style="background: var(--marine)"></i>
-            <i style="background: var(--brass)"></i>
-            <i style="background: var(--ink)"></i>
-          </div>
-        </div>
-        <div class="registre registre--b" data-registre="refus">
-          <span class="label">Registre B — le refus</span>
-          <div class="pastilles">
-            <i style="background: var(--refus-paper)"></i>
-            <i style="background: var(--refus-ground)"></i>
-            <i style="background: var(--refus-rule)"></i>
-            <i style="background: var(--refus-ink-2)"></i>
-            <i style="background: var(--refus-red)"></i>
-            <i style="background: var(--refus-ink)"></i>
-          </div>
-        </div>
+      <div class="hero__aeroports">
+        {
+          AEROPORTS.slice(0, 4).map((a) => (
+            <span class="label hero__aeroport">
+              <b>{a.code}</b> {a.ville}
+            </span>
+          ))
+        }
       </div>
     </div>
+
+    <a class="hero__descente label" href="#composer" aria-label="Aller au formulaire de recherche">
+      <span>Composer</span>
+      <span class="hero__fleche" aria-hidden="true"></span>
+    </a>
+  </ChampVisuel>
+
+  <!-- ========================= LE FORMULAIRE ======================= -->
+  <Recherche />
+
+  <!-- ========================= DESTINATIONS ======================== -->
+  <section class="section" id="destinations">
+    <div class="page">
+      <header class="section__tete">
+        <div>
+          <p class="label section__eyebrow">Inspirations</p>
+          <h2 class="display section__titre">Six façons de partir jeudi soir.</h2>
+        </div>
+        <p class="section__intro">
+          Celles qui reviennent le plus souvent dans nos sélections. Toutes desservies par un terrain
+          ouvert à l’aviation d’affaires, toutes à moins de trois heures de vol.
+        </p>
+      </header>
+
+      <div class="grille-destinations">
+        {vedette && <CarteDestination destination={vedette} large />}
+        {autres.map((d) => <CarteDestination destination={d} />)}
+      </div>
+
+      <a class="lien-suite label" href="/destinations">
+        Toutes les destinations <span aria-hidden="true">→</span>
+      </a>
+    </div>
   </section>
+
+  <!-- ============================ FLOTTE =========================== -->
+  <section class="section section--marine">
+    <div class="page">
+      <header class="section__tete">
+        <div>
+          <p class="label section__eyebrow">Les appareils</p>
+          <h2 class="display section__titre">Quel appareil pour quelle escapade&nbsp;?</h2>
+        </div>
+        <p class="section__intro">
+          Le choix dépend de la distance, de la longueur de piste au terrain d’arrivée et du nombre
+          de voyageurs. Voici les quatre catégories que vous rencontrerez le plus souvent.
+        </p>
+      </header>
+
+      <div class="scroll-x">
+        <ul class="flotte">
+          {
+            FLOTTE.map((a) => (
+              <li class="appareil">
+                <p class="label appareil__cat">{a.categorie}</p>
+                <p class="display appareil__nom">{a.modele}</p>
+                <p class="appareil__constructeur">{a.constructeur}</p>
+                <dl class="appareil__specs">
+                  <div>
+                    <dt class="label">Passagers</dt>
+                    <dd>{a.passagers}</dd>
+                  </div>
+                  <div>
+                    <dt class="label">Rayon d’action</dt>
+                    <dd>{a.rayon.toLocaleString('fr-FR')} km</dd>
+                  </div>
+                  <div>
+                    <dt class="label">Vitesse de croisière</dt>
+                    <dd>{a.vitesse.toLocaleString('fr-FR')} km/h</dd>
+                  </div>
+                </dl>
+                <p class="appareil__argument">{a.argument}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <a class="lien-suite lien-suite--clair label" href="/les-appareils">
+        Fiches techniques complètes <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ========================= TÉMOIGNAGES ========================= -->
+  <section class="section">
+    <div class="page">
+      <header class="section__tete">
+        <div>
+          <p class="label section__eyebrow">Carnets de voyage</p>
+          <h2 class="display section__titre">Ils y sont allés.</h2>
+        </div>
+        <p class="section__intro">
+          Quelques retours de lecteurs, reçus cette saison. Nous les publions tels quels.
+        </p>
+      </header>
+
+      <ul class="temoignages">
+        {
+          TEMOIGNAGES.map((t) => (
+            <li class="temoignage">
+              <blockquote class="display temoignage__citation">
+                <span aria-hidden="true">«&nbsp;</span>{t.citation}<span aria-hidden="true">&nbsp;»</span>
+              </blockquote>
+              <p class="temoignage__auteur">
+                {t.initiales}
+                <span class="temoignage__sep" aria-hidden="true">·</span>
+                <span class="temoignage__ville">{t.ville}</span>
+              </p>
+              <p class="label temoignage__contexte">{t.contexte}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
 </Base>
 
 <style>
-  .socle {
-    padding-block: var(--s-9);
+  /* ---------------------------- hero ---------------------------- */
+
+  .hero {
+    min-height: min(100svh, 54rem);
+    color: var(--ink-on-marine);
+    padding-block: 9rem 7rem;
   }
 
-  .socle .page {
+  /* Sits at the foot of the field; ChampVisuel supplies the column flex context. */
+  .hero__inner {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
     gap: var(--s-5);
-    align-items: start;
   }
 
-  .label {
-    color: var(--brass);
+  .hero__eyebrow {
+    color: var(--brass-light);
+    animation: monte var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: 120ms;
   }
 
-  h1 {
-    font-size: var(--t-3xl);
+  .hero__titre {
+    font-size: var(--t-4xl);
+    max-width: 20ch;
+    animation: monte var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: 220ms;
   }
 
-  .intro {
+  .hero__titre em {
+    font-style: italic;
+  }
+
+  .hero__sous {
+    max-width: 40ch;
     font-size: var(--t-md);
+    color: var(--ink-2-on-marine);
+    animation: monte var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: 380ms;
+  }
+
+  .hero__aeroports {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-5);
+    margin-top: var(--s-3);
+    padding-top: var(--s-4);
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    animation: monte var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: 520ms;
+  }
+
+  .hero__aeroport {
+    font-size: 0.625rem;
+    color: var(--ink-2-on-marine);
+  }
+
+  .hero__aeroport b {
+    color: var(--ink-on-marine);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .hero__descente {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--ink-2-on-marine);
+    text-decoration: none;
+    font-size: 0.5625rem;
+    writing-mode: vertical-rl;
+    animation: monte var(--dur-slow) var(--ease-out) backwards;
+    animation-delay: 700ms;
+  }
+
+  .hero__fleche {
+    width: 1px;
+    height: 3.5rem;
+    background: currentColor;
+    transform-origin: top;
+    animation: filer 2.6s var(--ease-in-out) infinite;
+  }
+
+  @keyframes monte {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+  }
+
+  @keyframes filer {
+    0%,
+    100% {
+      transform: scaleY(0.4);
+      opacity: 0.4;
+    }
+    50% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .hero__descente {
+      display: none;
+    }
+  }
+
+  /* -------------------------- sections -------------------------- */
+
+  .section {
+    padding-block: var(--section-gap);
+  }
+
+  .section--marine {
+    background: var(--marine);
+    color: var(--ink-on-marine);
+  }
+
+  .section__tete {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: end;
+    margin-bottom: var(--s-7);
+  }
+
+  .section__eyebrow {
+    color: var(--brass);
+    margin-bottom: var(--s-3);
+  }
+
+  .section--marine .section__eyebrow {
+    color: var(--brass-light);
+  }
+
+  .section__titre {
+    font-size: var(--t-2xl);
+    max-width: 18ch;
+  }
+
+  .section__intro {
+    color: var(--ink-2);
+    max-width: 42ch;
+  }
+
+  .section--marine .section__intro {
+    color: var(--ink-2-on-marine);
+  }
+
+  @media (max-width: 46rem) {
+    .section__tete {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+  }
+
+  /* ------------------------ destinations ------------------------ */
+
+  .grille-destinations {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+
+  /* One 2×2 block, two cards stacked beside it, three across the bottom.
+     Six destinations tile the three columns exactly. */
+  .grille-destinations > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  @media (max-width: 62rem) {
+    .grille-destinations {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grille-destinations > :first-child {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .grille-destinations {
+      grid-template-columns: 1fr;
+    }
+
+    .grille-destinations > :first-child {
+      grid-column: span 1;
+    }
+  }
+
+  .lien-suite {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.625rem;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .lien-suite:hover {
+    border-bottom-color: var(--brass);
+  }
+
+  .lien-suite--clair {
+    color: var(--ink-on-marine);
+    border-bottom-color: var(--rule-on-marine);
+  }
+
+  /* --------------------------- flotte --------------------------- */
+
+  .flotte {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(17rem, 1fr);
+    gap: 0;
+    list-style: none;
+    padding: 0;
+    min-width: min-content;
+  }
+
+  .appareil {
+    padding: var(--s-5) var(--s-5) var(--s-5) 0;
+    margin-right: var(--s-5);
+    border-left: 1px solid var(--rule-on-marine);
+    padding-left: var(--s-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+
+  .appareil:first-child {
+    border-left: none;
+    padding-left: 0;
+  }
+
+  .appareil__cat {
+    color: var(--brass-light);
+    font-size: 0.5625rem;
+  }
+
+  .appareil__nom {
+    font-size: var(--t-lg);
+    margin-top: var(--s-2);
+  }
+
+  .appareil__constructeur {
+    font-size: var(--t-sm);
+    color: var(--ink-2-on-marine);
+  }
+
+  .appareil__specs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin: var(--s-4) 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-on-marine);
+  }
+
+  .appareil__specs > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+  }
+
+  .appareil__specs dt {
+    color: var(--ink-2-on-marine);
+    font-size: 0.5625rem;
+  }
+
+  .appareil__specs dd {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .appareil__argument {
+    font-size: var(--t-sm);
+    color: var(--ink-2-on-marine);
+    line-height: 1.55;
+  }
+
+  /* ------------------------ témoignages ------------------------- */
+
+  .temoignages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--s-6);
+    list-style: none;
+    padding: 0;
+  }
+
+  .temoignage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .temoignage__citation {
+    font-size: var(--t-lg);
+    line-height: 1.24;
+    margin-bottom: var(--s-3);
+  }
+
+  .temoignage__auteur {
+    font-size: var(--t-sm);
+    color: var(--ink);
+  }
+
+  .temoignage__sep {
+    margin-inline: var(--s-2);
+    color: var(--ink-3);
+  }
+
+  .temoignage__ville {
     color: var(--ink-2);
   }
 
-  .echantillon {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-4);
-    margin-top: var(--s-6);
-    padding-top: var(--s-5);
-    border-top: 1px solid var(--rule);
-    width: 100%;
-  }
-
-  .ech {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-1);
-  }
-
-  .ech .label {
+  .temoignage__contexte {
+    font-size: 0.5625rem;
     color: var(--ink-3);
-  }
-
-  .ech-a {
-    font-size: var(--t-2xl);
-  }
-
-  .ech-b {
-    font-size: var(--t-lg);
-  }
-
-  .ech-c {
-    font-family: var(--f-mono);
-    font-size: var(--t-sm);
-    letter-spacing: 0.04em;
-  }
-
-  .registres {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: var(--s-4);
-    margin-top: var(--s-6);
-    width: 100%;
-  }
-
-  .registre {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    padding: var(--s-4);
-    background: var(--paper);
-    border: 1px solid var(--rule);
-  }
-
-  .registre .label {
-    color: var(--ink-3);
-  }
-
-  .pastilles {
-    display: flex;
-    gap: 2px;
-  }
-
-  .pastilles i {
-    display: block;
-    flex: 1;
-    height: 2.5rem;
-    border: 1px solid var(--rule-soft);
   }
 </style>

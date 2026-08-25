@@ -1,0 +1,138 @@
+---
+import ChampVisuel from './ChampVisuel.astro';
+import type { Destination } from '~/data/destinations';
+
+interface Props {
+  destination: Destination;
+  /** The first card runs wide across the grid. */
+  large?: boolean;
+}
+
+const { destination: d, large = false } = Astro.props;
+---
+
+<article class:list={['carte', { 'carte--large': large }]}>
+  <a class="carte__lien" href={`/destinations/${d.slug}`}>
+    <ChampVisuel haut={d.champ.haut} bas={d.champ.bas} voile={0.42} class="carte__champ">
+      <div class="carte__corps">
+        <p class="label carte__meta">
+          <span>{d.code}</span>
+          <span class="carte__point" aria-hidden="true">·</span>
+          <span>{d.region}</span>
+        </p>
+
+        <h3 class="display carte__nom">{d.nom}</h3>
+        <p class="carte__accroche display display--italic">{d.accroche}</p>
+
+        <p class="label carte__duree">
+          <span class="carte__trait" aria-hidden="true"></span>
+          {d.duree} depuis Paris
+        </p>
+      </div>
+    </ChampVisuel>
+  </a>
+</article>
+
+<style>
+  .carte {
+    position: relative;
+  }
+
+  .carte__lien {
+    display: block;
+    text-decoration: none;
+    color: var(--ink-on-marine);
+  }
+
+  .carte__champ {
+    aspect-ratio: 3 / 4;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+
+  /* The featured card spans 2×2 in the three-column grid, so it fills its area
+     rather than setting its own ratio. At the two-column breakpoint it drops to
+     a single row and takes a landscape ratio again. */
+  .carte--large,
+  .carte--large .carte__lien {
+    height: 100%;
+  }
+
+  .carte--large .carte__champ {
+    aspect-ratio: 16 / 10;
+    height: 100%;
+  }
+
+  @media (min-width: 62.0625rem) {
+    .carte--large .carte__champ {
+      aspect-ratio: auto;
+    }
+  }
+
+  .carte__lien:hover .carte__champ {
+    transform: scale(1.014);
+  }
+
+  .carte__corps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    padding: var(--s-5);
+  }
+
+  .carte__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 0.5625rem;
+    opacity: 0.8;
+  }
+
+  .carte__point {
+    opacity: 0.6;
+  }
+
+  .carte__nom {
+    font-size: var(--t-2xl);
+    line-height: 0.98;
+  }
+
+  .carte--large .carte__nom {
+    font-size: var(--t-3xl);
+  }
+
+  .carte__accroche {
+    font-size: var(--t-md);
+    line-height: 1.28;
+    max-width: 22ch;
+    opacity: 0.92;
+  }
+
+  .carte--large .carte__accroche {
+    max-width: 28ch;
+  }
+
+  .carte__duree {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-size: 0.5625rem;
+    margin-top: var(--s-3);
+    opacity: 0.85;
+  }
+
+  /* The rule draws itself in on hover — the one micro-interaction on the card. */
+  .carte__trait {
+    display: block;
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+    transform-origin: left;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .carte__lien:hover .carte__trait {
+    transform: scaleX(1.9);
+  }
+</style>

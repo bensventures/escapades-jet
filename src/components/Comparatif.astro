@@ -1,0 +1,222 @@
+---
+import { MODES, ECHELLE, DEBORDEMENT, SOURCES } from '~/data/emissions';
+
+/**
+ * Le comparatif.
+ *
+ * The only data visualisation on the site. Bars are drawn to a scale where the
+ * TGV sliver is still visible, which means the private-jet bar cannot fit — and
+ * it is drawn at the *low* end of the sourced range, so the chart argues with
+ * the most generous assumption available to it and still runs off the page.
+ *
+ * That is not a design trick. It is what the numbers do.
+ */
+
+const largeur = (m: (typeof MODES)[number]) => {
+  const v = Array.isArray(m.valeur) ? m.valeur[1] : m.valeur;
+  return (v / ECHELLE) * 100;
+};
+---
+
+<figure class="comparatif">
+  <figcaption class="comparatif__tete">
+    <p class="label comparatif__unite">grammes de CO₂e par passager · kilomètre</p>
+  </figcaption>
+
+  <div class="barres" data-barres>
+    {
+      MODES.map((m) => (
+        <div class:list={['ligne', { 'ligne--jet': m.hors_cadre }]}>
+          <div class="ligne__tete">
+            <span class="ligne__nom">{m.libelle}</span>
+            <span class="ligne__valeur">{m.affichage}</span>
+          </div>
+
+          <div class="piste">
+            <div
+              class="barre"
+              data-barre
+              style={`--part:${largeur(m).toFixed(2)}`}
+              role="img"
+              aria-label={`${m.libelle} : ${m.affichage} grammes de CO2 équivalent par passager-kilomètre`}
+            />
+            {m.hors_cadre && (
+              <span class="piste__fuite" aria-hidden="true">
+                →
+              </span>
+            )}
+          </div>
+
+          {m.note && <p class="ligne__note">{m.note}</p>}
+        </div>
+      ))
+    }
+  </div>
+
+  <p class="comparatif__legende">
+    À cette échelle, la barre du jet privé se poursuit sur environ <b>{DEBORDEMENT} fois</b> la
+    largeur de ce graphique. Nous l’avons tracée sur l’hypothèse la plus basse de la fourchette
+    publiée. Sources&nbsp;:
+    <a href={`/sources#${SOURCES.ademe.cle}`}>ADEME</a>,
+    <a href={`/sources#${SOURCES.te.cle}`}>Transport &amp; Environment</a>.
+  </p>
+</figure>
+
+<script>
+  // The bars are drawn by default in CSS, so the chart is complete with no
+  // JavaScript at all. Script collapses them first, then grows them back when
+  // the chart scrolls into view — enhancement that can never hide the argument.
+  const bloc = document.querySelector('[data-barres]');
+
+  if (bloc) {
+    bloc.classList.add('barres--animables');
+
+    new IntersectionObserver(
+      (entrees, observateur) => {
+        entrees.forEach((entree) => {
+          if (!entree.isIntersecting) return;
+          entree.target.classList.add('barres--tracees');
+          observateur.unobserve(entree.target);
+        });
+      },
+      { threshold: 0.35 },
+    ).observe(bloc);
+  }
+</script>
+
+<style>
+  .comparatif {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+    padding-top: var(--s-4);
+  }
+
+  .comparatif__tete {
+    margin-bottom: var(--s-6);
+  }
+
+  .comparatif__unite {
+    color: var(--ink-3);
+  }
+
+  .barres {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+  }
+
+  .ligne__tete {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-2);
+  }
+
+  .ligne__nom {
+    font-size: var(--t-sm);
+    color: var(--ink);
+  }
+
+  .ligne__valeur {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .piste {
+    position: relative;
+    /* The frame the jet bar cannot fit inside. */
+    overflow: hidden;
+    height: 0.6rem;
+    background: var(--rule-soft);
+  }
+
+  /* Drawn by default: with no JavaScript the chart is already complete. */
+  .barre {
+    height: 100%;
+    background: var(--ink-2);
+    width: calc(var(--part) * 1%);
+    transform-origin: left;
+    transition: transform 1100ms var(--ease-out);
+  }
+
+  /* Script opts the chart into animating, then releases it on scroll. */
+  .barres--animables .barre {
+    transform: scaleX(0);
+  }
+
+  .barres--animables.barres--tracees .barre {
+    transform: scaleX(1);
+  }
+
+  /* Stagger, so the eye arrives at the last bar last. */
+  .ligne:nth-child(2) .barre {
+    transition-delay: 90ms;
+  }
+  .ligne:nth-child(3) .barre {
+    transition-delay: 180ms;
+  }
+  .ligne:nth-child(4) .barre {
+    transition-delay: 270ms;
+  }
+
+  .ligne--jet .ligne__nom,
+  .ligne--jet .ligne__valeur {
+    color: var(--brass); /* the stamped red, in registre B */
+    font-weight: 600;
+  }
+
+  .ligne--jet .barre {
+    background: var(--brass);
+  }
+
+  /* Fade and arrow at the frame edge: the bar is going somewhere we cannot show. */
+  .piste__fuite {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 4.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.35rem;
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    color: var(--paper);
+    background: linear-gradient(to right, transparent, var(--brass) 62%);
+  }
+
+  .ligne__note {
+    margin-top: var(--s-2);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  .comparatif__legende {
+    margin-top: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-soft);
+    font-size: var(--t-sm);
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .comparatif__legende b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .comparatif__legende a {
+    color: var(--brass);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barres--animables .barre,
+    .barres--animables.barres--tracees .barre {
+      transform: scaleX(1);
+      transition: none;
+    }
+  }
+</style>

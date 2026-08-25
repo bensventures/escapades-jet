@@ -1,0 +1,101 @@
+---
+/**
+ * Champ visuel — the atmospheric field standing in for photography.
+ *
+ * Two gradient stops drawn from the place, a soft radial light, and a fine
+ * grain overlay. When real photographs arrive, drop an <Image /> into the
+ * `fond` slot: the grain and the scrim on top already do the right thing to a
+ * photo, so nothing else has to change.
+ */
+
+interface Props {
+  haut: string;
+  bas: string;
+  /** Strength of the darkening scrim, for text legibility over the field. */
+  voile?: number;
+  class?: string;
+}
+
+const { haut, bas, voile = 0.28, class: classe = '' } = Astro.props;
+---
+
+<div
+  class:list={['champ', classe]}
+  style={`--champ-haut:${haut}; --champ-bas:${bas}; --champ-voile:${voile};`}
+>
+  <div class="champ__fond" aria-hidden="true">
+    <slot name="fond" />
+  </div>
+  <div class="champ__grain" aria-hidden="true"></div>
+  <div class="champ__contenu">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .champ {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--champ-bas);
+    /* A column flex container so the content wrapper always fills the field,
+       whether the field is sized by min-height (hero) or aspect-ratio (cards). */
+    display: flex;
+    flex-direction: column;
+  }
+
+  .champ__fond {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(
+        120% 90% at 72% 12%,
+        color-mix(in oklab, var(--champ-haut) 92%, white) 0%,
+        transparent 58%
+      ),
+      linear-gradient(168deg, var(--champ-haut) 0%, var(--champ-bas) 68%);
+  }
+
+  /* Scrim. Keeps display type legible over any field or photograph. */
+  .champ__fond::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / calc(var(--champ-voile) * 0.45)) 0%,
+      rgb(0 0 0 / calc(var(--champ-voile) * 0.15)) 38%,
+      rgb(0 0 0 / calc(var(--champ-voile) * 1.15)) 100%
+    );
+  }
+
+  .champ__fond :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Fine grain — the single detail that stops a gradient reading as a CSS
+     gradient. Cheap: one inline SVG turbulence, no network request. */
+  .champ__grain {
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    opacity: 0.26;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .champ__contenu {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+</style>

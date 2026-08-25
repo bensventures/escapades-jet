@@ -1,0 +1,271 @@
+---
+import { AEROPORTS, DUREES, AMBIANCES } from '~/consts';
+import MiseEnScene from './MiseEnScene.astro';
+
+/**
+ * Le moteur d'inspiration.
+ *
+ * Three filters and no destination field — you are not looking up a trip you
+ * already chose, you are asking where to go. That is what makes the empty
+ * result an editorial judgement rather than a supply problem.
+ *
+ * A real GET form pointed at /resultats: no JavaScript required to reach the
+ * refusal. Phase 02 layers the search sequence on top as progressive
+ * enhancement; if it never runs, the form still submits and the page still
+ * answers. See SCOPE.md, « Décision d'architecture ».
+ */
+---
+
+<section class="recherche" id="composer">
+  <div class="page">
+    <form class="panneau" method="get" action="/resultats" data-recherche>
+      <header class="panneau__tete">
+        <p class="label panneau__eyebrow">Trouver l’inspiration</p>
+        <h2 class="display panneau__titre">Dites-nous d’où vous partez.</h2>
+        <p class="panneau__sous">
+          Le reste — la destination, la saison, l’itinéraire — c’est notre travail.
+        </p>
+      </header>
+
+      <div class="grille">
+        <div class="champ-form">
+          <label class="label" for="depart">Au départ de</label>
+          <select id="depart" name="depart" required>
+            {
+              AEROPORTS.map((a, i) => (
+                <option value={a.code} selected={i === 0}>
+                  {a.nom}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="champ-form">
+          <label class="label" for="duree">Combien de temps</label>
+          <select id="duree" name="duree" required>
+            {
+              DUREES.map((d, i) => (
+                <option value={d.cle} selected={i === 0}>
+                  {d.libelle} — {d.detail}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="ambiances">
+        <legend class="label">Quelle ambiance</legend>
+        <div class="puces">
+          {
+            AMBIANCES.map((a) => (
+              <label class="puce">
+                <input type="checkbox" name="ambiance" value={a.cle} />
+                <span>{a.libelle}</span>
+              </label>
+            ))
+          }
+        </div>
+        <p class="ambiances__aide">
+          Sélection multiple. Laissez vide pour explorer l’ensemble de nos destinations.
+        </p>
+      </fieldset>
+
+      <div class="panneau__pied">
+        <p class="panneau__note">
+          Plus de deux cents destinations étudiées, réévaluées chaque saison.
+        </p>
+        <button class="soumettre label" type="submit">
+          Trouver mon escapade
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <MiseEnScene />
+</section>
+
+<style>
+  .recherche {
+    /* The panel rides up over the hero — a travel-site convention, and it puts
+       the filters above the fold on most screens. */
+    margin-top: clamp(-7rem, -6vw, -3.5rem);
+    position: relative;
+    z-index: 10;
+  }
+
+  .panneau {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    box-shadow: 0 24px 60px -30px rgb(13 33 43 / 0.45);
+  }
+
+  .panneau__eyebrow {
+    color: var(--brass);
+  }
+
+  .panneau__titre {
+    font-size: var(--t-xl);
+    margin-top: var(--s-2);
+  }
+
+  .panneau__sous {
+    margin-top: var(--s-2);
+    color: var(--ink-2);
+    max-width: 44ch;
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--s-5);
+  }
+
+  .champ-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    min-width: 0;
+  }
+
+  .champ-form .label {
+    color: var(--ink-3);
+    font-size: 0.5625rem;
+  }
+
+  select {
+    width: 100%;
+    padding: 0.6rem 0;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    font-size: var(--t-md);
+    color: var(--ink);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  select:hover {
+    border-bottom-color: var(--ink-3);
+  }
+
+  select:focus-visible {
+    outline: none;
+    border-bottom-color: var(--brass);
+    border-bottom-width: 2px;
+    padding-bottom: calc(0.6rem - 1px);
+  }
+
+  .ambiances {
+    border: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .ambiances legend {
+    color: var(--ink-3);
+    font-size: 0.5625rem;
+    padding: 0;
+  }
+
+  .ambiances__aide {
+    font-size: var(--t-sm);
+    color: var(--ink-3);
+  }
+
+  .puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+
+  .puce input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .puce span {
+    display: inline-block;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--rule);
+    font-size: var(--t-sm);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .puce:hover span {
+    border-color: var(--ink-3);
+  }
+
+  .puce input:checked + span {
+    background: var(--marine);
+    border-color: var(--marine);
+    color: var(--ink-on-marine);
+  }
+
+  .puce input:focus-visible + span {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  .panneau__pied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .panneau__note {
+    font-size: var(--t-sm);
+    color: var(--ink-3);
+    max-width: 30ch;
+  }
+
+  .soumettre {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 0.95rem 1.75rem;
+    background: var(--marine);
+    color: var(--ink-on-marine);
+    border: 1px solid var(--marine);
+    font-size: 0.6875rem;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .soumettre:hover {
+    background: var(--brass);
+    border-color: var(--brass);
+  }
+
+  @media (max-width: 40rem) {
+    .panneau__pied {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .soumettre {
+      justify-content: center;
+    }
+  }
+</style>

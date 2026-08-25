@@ -1,0 +1,180 @@
+---
+import { NAV } from '~/consts';
+
+interface Props {
+  /** Over a dark hero the header starts light and transparent. */
+  survol?: boolean;
+}
+
+const { survol = false } = Astro.props;
+const chemin = Astro.url.pathname;
+---
+
+<span id="sentinelle-entete" aria-hidden="true"></span>
+
+<header class:list={['entete', { 'entete--survol': survol }]} data-entete>
+  <div class="entete__inner page">
+    <a class="marque" href="/">
+      <span class="marque__nom display">Escapades <em>Jet Privé</em></span>
+      <span class="marque__sous label">Guide d’escapades</span>
+    </a>
+
+    <nav class="nav" aria-label="Navigation principale">
+      <ul class="nav__liste">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                class="nav__lien label"
+                href={item.href}
+                aria-current={chemin.startsWith(item.href) ? 'page' : undefined}
+              >
+                {item.libelle}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a class="cta-entete label" href="/#composer">
+      Inspirez-moi
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</header>
+
+<script>
+  // The header rides transparent over the hero and gains a ground once you
+  // pass it. Without JS it simply stays in its solid state — no layout shift,
+  // nothing lost but the flourish.
+  const sentinelle = document.getElementById('sentinelle-entete');
+  const entete = document.querySelector('[data-entete]');
+
+  if (sentinelle && entete) {
+    new IntersectionObserver(
+      ([entry]) => entete.classList.toggle('entete--pose', !entry!.isIntersecting),
+      { rootMargin: '-72px 0px 0px 0px' },
+    ).observe(sentinelle);
+  }
+</script>
+
+<style>
+  #sentinelle-entete {
+    position: absolute;
+    top: 0;
+    height: 1px;
+    width: 1px;
+  }
+
+  .entete {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    transition:
+      background var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+
+  /* Transparent over a dark hero, until scrolled past it. */
+  .entete--survol {
+    background: transparent;
+    border-bottom-color: transparent;
+    color: var(--ink-on-marine);
+  }
+
+  .entete--survol.entete--pose {
+    background: color-mix(in oklab, var(--paper) 88%, transparent);
+    border-bottom-color: var(--rule);
+    color: var(--ink);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  .entete__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-height: 4.5rem;
+  }
+
+  .marque {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-decoration: none;
+    color: inherit;
+    margin-inline-end: auto;
+  }
+
+  .marque__nom {
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .marque__nom em {
+    font-style: italic;
+  }
+
+  .marque__sous {
+    font-size: 0.5625rem;
+    opacity: 0.62;
+  }
+
+  .nav__liste {
+    display: flex;
+    gap: var(--s-5);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .nav__lien {
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.78;
+    font-size: 0.6875rem;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .nav__lien:hover,
+  .nav__lien[aria-current='page'] {
+    opacity: 1;
+  }
+
+  .cta-entete {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: 0.6rem 1.05rem;
+    border: 1px solid currentColor;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.625rem;
+    white-space: nowrap;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .cta-entete:hover {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: var(--paper);
+  }
+
+  @media (max-width: 60rem) {
+    .nav {
+      display: none;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .marque__sous {
+      display: none;
+    }
+  }
+</style>

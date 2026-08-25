@@ -1,0 +1,123 @@
+---
+import { SITE, NAV, AEROPORTS } from '~/consts';
+
+const annee = new Date().getFullYear();
+---
+
+<footer class="pied">
+  <div class="page pied__inner">
+    <div class="pied__marque">
+      <p class="display pied__nom">Escapades <em>Jet Privé</em></p>
+      <p class="pied__accroche">{SITE.accroche}</p>
+    </div>
+
+    <nav class="pied__col" aria-label="Pages">
+      <p class="label pied__titre">Le site</p>
+      <ul>
+        {NAV.map((item) => <li><a href={item.href}>{item.libelle}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="pied__col">
+      <p class="label pied__titre">Départs</p>
+      <ul>
+        {AEROPORTS.map((a) => <li>{a.nom}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="page pied__bas">
+    <p>© {annee} Escapades Jet Privé</p>
+    <ul class="pied__legal">
+      <li><a href="/sources">Sources &amp; méthodologie</a></li>
+      <li><a href="/a-propos">À propos de ce site</a></li>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    background: var(--marine-deep);
+    color: var(--ink-on-marine);
+    padding-block: var(--s-8) var(--s-5);
+    margin-top: var(--section-gap);
+  }
+
+  .pied__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+    gap: var(--s-6);
+    align-items: start;
+    padding-bottom: var(--s-7);
+  }
+
+  .pied__nom {
+    font-size: var(--t-xl);
+  }
+
+  .pied__nom em {
+    font-style: italic;
+  }
+
+  .pied__accroche {
+    margin-top: var(--s-2);
+    color: var(--ink-2-on-marine);
+    max-width: 22rem;
+  }
+
+  .pied__titre {
+    color: var(--brass-light);
+    margin-bottom: var(--s-3);
+  }
+
+  .pied__col ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    font-size: var(--t-sm);
+    color: var(--ink-2-on-marine);
+  }
+
+  .pied a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .pied a:hover {
+    color: var(--ink-on-marine);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .pied__bas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-on-marine);
+    font-family: var(--f-mono);
+    font-size: 0.6875rem;
+    color: var(--ink-2-on-marine);
+  }
+
+  .pied__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    list-style: none;
+    padding: 0;
+  }
+
+  @media (max-width: 46rem) {
+    .pied__inner {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+    }
+  }
+</style>

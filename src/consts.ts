@@ -1,24 +1,25 @@
 /**
  * Constantes du site.
  *
- * The brand is invented. It borrows no existing operator's name, mark or
- * imagery, and the site takes no bookings, no email addresses and no phone
- * calls — see SCOPE.md, « Risques ».
+ * Escapades Jet Privé is a travel-inspiration guide, not a charter broker. It
+ * sells no flights, quotes no prices, takes no bookings and collects no contact
+ * details — it recommends destinations. That framing is deliberate: a magazine
+ * that refuses to recommend anywhere is making an editorial judgement, which is
+ * the argument the site is actually making. See SCOPE.md.
  */
 
 export const SITE = {
   nom: 'Escapades Jet Privé',
   domaine: 'escapadesjetprive.fr',
   url: 'https://escapadesjetprive.fr',
-  accroche: "L'art du départ immédiat.",
+  accroche: 'Le guide des escapades en jet privé.',
   langue: 'fr-FR',
 } as const;
 
 export const NAV = [
   { libelle: 'Destinations', href: '/destinations' },
-  { libelle: 'La Flotte', href: '/la-flotte' },
-  { libelle: 'Conciergerie', href: '/conciergerie' },
-  { libelle: 'Journal', href: '/journal' },
+  { libelle: 'Les Appareils', href: '/les-appareils' },
+  { libelle: 'Le Journal', href: '/journal' },
 ] as const;
 
 /** Real French business-aviation hubs. The authenticity is the setup. */
@@ -31,6 +32,14 @@ export const AEROPORTS = [
   { code: 'BOD', ville: 'Bordeaux', nom: 'Bordeaux–Mérignac' },
 ] as const;
 
+/** How long you have, rather than when you leave. */
+export const DUREES = [
+  { cle: 'week-end', libelle: 'Un week-end', detail: '2 à 3 jours' },
+  { cle: 'quatre-jours', libelle: 'Quatre jours', detail: 'Le pont' },
+  { cle: 'semaine', libelle: 'Une semaine', detail: '7 jours' },
+  { cle: 'plus', libelle: 'Davantage', detail: '10 jours et plus' },
+] as const;
+
 export const AMBIANCES = [
   { cle: 'plage', libelle: 'Plage' },
   { cle: 'neige', libelle: 'Neige' },
@@ -39,11 +48,5 @@ export const AMBIANCES = [
   { cle: 'vignoble', libelle: 'Vignoble' },
 ] as const;
 
-export const CABINES = [
-  { cle: 'leger', libelle: 'Jet léger', places: '4 – 6 passagers' },
-  { cle: 'midsize', libelle: 'Midsize', places: '7 – 9 passagers' },
-  { cle: 'lourd', libelle: 'Long-courrier', places: '10 – 16 passagers' },
-] as const;
-
 export type Ambiance = (typeof AMBIANCES)[number]['cle'];
-export type Cabine = (typeof CABINES)[number]['cle'];
+export type Duree = (typeof DUREES)[number]['cle'];

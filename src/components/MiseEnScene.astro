@@ -1,0 +1,324 @@
+---
+/**
+ * La mise en scène.
+ *
+ * Four to six seconds of staged work between the submit and the refusal. The
+ * last step — évaluation de l'empreinte carbone — is the tell, and it lingers
+ * a beat longer than the others so it registers before the reader can name why.
+ *
+ * Strictly progressive enhancement:
+ *   · no JavaScript          → the form submits, /resultats answers
+ *   · prefers-reduced-motion → the handler stands down, same as above
+ *   · Échap or « Passer »    → navigates immediately
+ *
+ * The overlay is a live region, so the sequence is narrated rather than being
+ * four seconds of silence for a screen-reader user.
+ */
+
+const ETAPES = [
+  { cle: 'catalogue', texte: 'Analyse de {N} destinations', duree: 1250 },
+  { cle: 'dispo', texte: 'Croisement avec vos disponibilités', duree: 1100 },
+  { cle: 'terrains', texte: 'Vérification des terrains accessibles', duree: 1000 },
+  { cle: 'carbone', texte: 'Évaluation de l’empreinte carbone', duree: 1500 },
+];
+---
+
+<div class="scene" data-scene hidden role="status" aria-live="polite">
+  <div class="scene__inner">
+    <p class="label scene__eyebrow">Recherche en cours</p>
+    <p class="display scene__titre">Nous consultons nos sélections.</p>
+
+    <ol class="etapes" data-etapes>
+      {
+        ETAPES.map((e) => (
+          <li class="etape" data-etape data-duree={e.duree} data-cle={e.cle}>
+            <span class="etape__puce" aria-hidden="true" />
+            <span class="etape__texte">
+              {
+                e.texte.includes('{N}') ? (
+                  <>
+                    {e.texte.split('{N}')[0]}
+                    <b data-compte>214</b>
+                    {e.texte.split('{N}')[1]}
+                  </>
+                ) : (
+                  e.texte
+                )
+              }
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="jauge">
+      <div class="jauge__piste"><i class="jauge__remplissage" data-barre></i></div>
+      <p class="jauge__pct" data-pct>0&nbsp;%</p>
+    </div>
+
+    <button class="passer label" type="button" data-passer>Passer l’animation</button>
+  </div>
+</div>
+
+<script>
+  const CATALOGUE_TOTAL = 214;
+
+  /** Plausible catalogue sizes per ambiance — verisimilitude, nothing more. */
+  const COMPTES: Record<string, number> = {
+    plage: 62,
+    neige: 38,
+    desert: 21,
+    archipel: 44,
+    vignoble: 29,
+  };
+
+  const scene = document.querySelector<HTMLElement>('[data-scene]');
+  const form = document.querySelector<HTMLFormElement>('[data-recherche]');
+
+  if (scene && form) {
+    // Captured so the narrowing survives into the handlers below.
+    const vue = scene;
+    const etapes = [...scene.querySelectorAll<HTMLElement>('[data-etape]')];
+    const barre = scene.querySelector<HTMLElement>('[data-barre]');
+    const pct = scene.querySelector<HTMLElement>('[data-pct]');
+    const compte = scene.querySelector<HTMLElement>('[data-compte]');
+    const passer = scene.querySelector<HTMLButtonElement>('[data-passer]');
+
+    const doux = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const total = etapes.reduce((n, e) => n + Number(e.dataset.duree ?? 0), 0);
+
+    let minuteries: number[] = [];
+    let image = 0;
+    let destination = '';
+
+    const arreter = () => {
+      minuteries.forEach(clearTimeout);
+      minuteries = [];
+      cancelAnimationFrame(image);
+    };
+
+    const filer = () => {
+      arreter();
+      if (destination) window.location.assign(destination);
+    };
+
+    function jouer(url: string) {
+      destination = url;
+      vue.hidden = false;
+      document.body.style.overflow = 'hidden';
+      passer?.focus();
+
+      let ecoule = 0;
+      etapes.forEach((etape, i) => {
+        const duree = Number(etape.dataset.duree ?? 0);
+        minuteries.push(
+          window.setTimeout(() => {
+            etapes.forEach((e, j) => {
+              e.classList.toggle('etape--active', j === i);
+              e.classList.toggle('etape--faite', j < i);
+            });
+            if (barre) barre.style.width = `${((i + 1) / etapes.length) * 100}%`;
+          }, ecoule),
+        );
+        ecoule += duree;
+      });
+
+      minuteries.push(
+        window.setTimeout(() => {
+          etapes.forEach((e) => {
+            e.classList.remove('etape--active');
+            e.classList.add('etape--faite');
+          });
+          filer();
+        }, total),
+      );
+
+      // Count up alongside the bar rather than jumping at each step boundary.
+      const depart = performance.now();
+      const tic = (maintenant: number) => {
+        const part = Math.min((maintenant - depart) / total, 1);
+        if (pct) pct.textContent = `${Math.round(part * 100)} %`;
+        if (part < 1) image = requestAnimationFrame(tic);
+      };
+      image = requestAnimationFrame(tic);
+    }
+
+    form.addEventListener('submit', (evenement) => {
+      // Reduced motion: stand down and let the browser submit normally.
+      if (doux.matches) return;
+
+      evenement.preventDefault();
+
+      const donnees = new FormData(form);
+      const ambiances = donnees.getAll('ambiance').map(String);
+      if (compte) {
+        compte.textContent = String(
+          ambiances.length
+            ? ambiances.reduce((n, a) => n + (COMPTES[a] ?? 0), 0)
+            : CATALOGUE_TOTAL,
+        );
+      }
+
+      const params = new URLSearchParams();
+      donnees.forEach((valeur, cle) => params.append(cle, String(valeur)));
+      jouer(`${form.action}?${params.toString()}`);
+    });
+
+    passer?.addEventListener('click', filer);
+
+    document.addEventListener('keydown', (evenement) => {
+      if (evenement.key === 'Escape' && !vue.hidden) filer();
+    });
+
+    // Coming back via the bfcache would otherwise restore a stuck overlay.
+    window.addEventListener('pageshow', () => {
+      arreter();
+      vue.hidden = true;
+      document.body.style.overflow = '';
+    });
+  }
+</script>
+
+<style>
+  .scene[hidden] {
+    display: none;
+  }
+
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+    background: var(--marine-deep);
+    color: var(--ink-on-marine);
+    animation: paraitre 320ms var(--ease-out);
+  }
+
+  @keyframes paraitre {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .scene__inner {
+    width: min(34rem, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .scene__eyebrow {
+    color: var(--brass-light);
+  }
+
+  .scene__titre {
+    font-size: var(--t-xl);
+    margin-bottom: var(--s-4);
+  }
+
+  .etapes {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--s-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .etape {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--ink-2-on-marine);
+    opacity: 0.4;
+    transition:
+      opacity var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+
+  .etape--active,
+  .etape--faite {
+    opacity: 1;
+  }
+
+  .etape--active {
+    color: var(--ink-on-marine);
+  }
+
+  .etape__puce {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .etape--faite .etape__puce {
+    background: var(--brass-light);
+    border-color: var(--brass-light);
+  }
+
+  .etape--active .etape__puce {
+    background: currentColor;
+    animation: battre 1s var(--ease-in-out) infinite;
+  }
+
+  @keyframes battre {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .etape__texte b {
+    font-weight: 500;
+    color: var(--ink-on-marine);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .jauge {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+
+  .jauge__piste {
+    flex: 1;
+    height: 1px;
+    background: var(--rule-on-marine);
+  }
+
+  .jauge__remplissage {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--brass-light);
+    transition: width 900ms var(--ease-out);
+  }
+
+  .jauge__pct {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2-on-marine);
+    min-width: 3.5rem;
+    text-align: right;
+  }
+
+  .passer {
+    align-self: flex-start;
+    margin-top: var(--s-5);
+    padding: 0.5rem 0;
+    color: var(--ink-2-on-marine);
+    font-size: 0.5625rem;
+    border-bottom: 1px solid var(--rule-on-marine);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .passer:hover {
+    color: var(--ink-on-marine);
+  }
+</style>

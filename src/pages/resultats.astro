@@ -1,0 +1,173 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import Comparatif from '~/components/Comparatif.astro';
+import { AEROPORTS, DUREES, AMBIANCES } from '~/consts';
+import { CHIFFRES, SOURCES } from '~/data/emissions';
+
+/**
+ * L'écran zéro.
+ *
+ * The page is prerendered, so the filters are read in the browser. That split
+ * is the right one: the refusal is static and unconditional — it is always
+ * zero, whatever you asked — and only the echo of what you asked is
+ * enhancement. No JavaScript still gets you the whole argument.
+ *
+ * Nothing from the query string is ever written to the page. The values are
+ * used as *keys* into the vocabularies below and only our own labels are
+ * rendered, so there is no reflected-XSS surface at all.
+ *
+ * Phase 03 adds the chart, the sourced figures, the ICCT screen and the
+ * alternatives block beneath the refusal.
+ */
+
+const VOCABULAIRE = {
+  aeroports: Object.fromEntries(AEROPORTS.map((a) => [a.code, a.nom])),
+  durees: Object.fromEntries(DUREES.map((d) => [d.cle, d.libelle.toLowerCase()])),
+  ambiances: Object.fromEntries(AMBIANCES.map((a) => [a.cle, a.libelle.toLowerCase()])),
+};
+
+const vocabJson = JSON.stringify(VOCABULAIRE).replace(/</g, '\\u003c');
+---
+
+<Base
+  titre="Aucune destination"
+  description="Nous n'avons aucune escapade à vous recommander, et voici pourquoi."
+  registre="refus"
+  noindex
+>
+  <Entete slot="entete" />
+
+  <section class="verdict">
+    <div class="page">
+      <p class="label verdict__eyebrow">Résultat de votre recherche</p>
+
+      <p class="verdict__zero display">0</p>
+
+      <h1 class="verdict__titre display">Aucune destination ne correspond à votre recherche.</h1>
+
+      <p class="verdict__sous">
+        Ce n’est pas une erreur, et ce n’est pas un manque de disponibilité. Nous n’en recommanderons
+        aucune.
+      </p>
+
+      <p class="verdict__requete" data-requete hidden></p>
+    </div>
+  </section>
+
+  <section class="explication">
+    <div class="page">
+      <div class="explication__corps">
+        <p class="explication__chapeau">
+          Nous avons passé une saison à constituer ce guide. Puis nous avons calculé ce que coûtait
+          réellement chacune de ces escapades, et nous avons arrêté de les recommander.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<script type="application/json" id="vocabulaire" is:inline set:html={vocabJson} />
+
+<script>
+  /**
+   * Echoes back what was asked — using the query values only as keys into our
+   * own vocabulary. An unrecognised value is dropped rather than rendered, so
+   * nothing user-supplied ever reaches the DOM.
+   */
+  const noeud = document.querySelector<HTMLElement>('[data-requete]');
+  const source = document.getElementById('vocabulaire');
+
+  if (noeud && source?.textContent) {
+    const vocab = JSON.parse(source.textContent) as {
+      aeroports: Record<string, string>;
+      durees: Record<string, string>;
+      ambiances: Record<string, string>;
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const depart = vocab.aeroports[params.get('depart') ?? ''];
+    const duree = vocab.durees[params.get('duree') ?? ''];
+    const ambiances = params
+      .getAll('ambiance')
+      .map((a) => vocab.ambiances[a])
+      .filter(Boolean);
+
+    const morceaux: string[] = [];
+    if (duree) morceaux.push(duree);
+    if (ambiances.length) {
+      const liste =
+        ambiances.length === 1
+          ? ambiances[0]
+          : `${ambiances.slice(0, -1).join(', ')} ou ${ambiances.at(-1)}`;
+      morceaux.push(`côté ${liste}`);
+    }
+    if (depart) morceaux.push(`au départ de ${depart}`);
+
+    if (morceaux.length) {
+      // textContent, never innerHTML — and every fragment is one of our own strings.
+      noeud.textContent = `Vous cherchiez ${morceaux.join(', ')}.`;
+      noeud.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .verdict {
+    padding-block: clamp(8rem, 18vh, 12rem) var(--s-8);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .verdict__eyebrow {
+    color: var(--ink-3);
+  }
+
+  .verdict__zero {
+    font-size: clamp(9rem, 30vw, 22rem);
+    line-height: 0.78;
+    color: var(--brass); /* remapped to the stamped red in registre B */
+    margin-block: var(--s-4) var(--s-5);
+    letter-spacing: -0.04em;
+  }
+
+  .verdict__titre {
+    font-size: var(--t-2xl);
+    max-width: 20ch;
+    line-height: 1.06;
+  }
+
+  .verdict__sous {
+    margin-top: var(--s-4);
+    font-size: var(--t-md);
+    color: var(--ink-2);
+    max-width: 42ch;
+  }
+
+  .verdict__requete {
+    margin-top: var(--s-6);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-mono);
+    font-size: var(--t-sm);
+    color: var(--ink-3);
+    max-width: 46ch;
+  }
+
+  .verdict__requete[hidden] {
+    display: none;
+  }
+
+  .explication {
+    padding-block: var(--s-8);
+  }
+
+  .explication__chapeau {
+    font-size: var(--t-lg);
+    line-height: 1.42;
+    max-width: 38ch;
+    color: var(--ink);
+  }
+</style>

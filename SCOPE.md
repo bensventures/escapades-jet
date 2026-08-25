@@ -1,7 +1,18 @@
 # Escapades Jet Privé — périmètre de construction
 
-**escapadesjetprive.fr** — A luxury private-jet travel site, built with total sincerity, whose
-search engine has exactly one behaviour: it finds nothing, and explains why.
+**escapadesjetprive.fr** — A luxury travel-inspiration guide to private-jet escapades, built with
+total sincerity, whose recommendation engine has exactly one behaviour: it recommends nowhere, and
+explains why.
+
+> **Cadrage.** This is a *guide*, not a broker. It sells no flights, quotes no prices, takes no
+> bookings and collects no contact details — it recommends destinations. You tell it where you're
+> leaving from and how many days you have; it tells you where to go.
+>
+> That framing is load-bearing. Ask a broker for a plane, get zero results, and it reads as a supply
+> problem — someone else might have one. Ask an inspiration engine *where should I go*, get zero, and
+> it reads as a judgement. The refusal stops being logistical and becomes editorial, which is the
+> argument the site is actually making. It also dissolves most of the impersonation risk: a magazine
+> is not a regulated commercial service.
 
 | | |
 |---|---|
@@ -20,6 +31,7 @@ Settled. Everything below assumes these; recorded so we don't relitigate at hour
 
 | Décision | Choix | Conséquence |
 |---|---|---|
+| Positionnement | Guide d'inspiration, pas courtier | Three filters — départ, durée, ambiance. No destination field, no dates, no prices, no booking. |
 | Framework | Astro, static output | Ships ~0 JS by default; islands only for the form and the search sequence. |
 | Langue | French only | No i18n layer, no switcher. Copy lives inline in components and content files. |
 | Données climat | Generic per-km, sourced | No per-route maths, no aircraft modelling. One comparison table, cited on-page. |
@@ -34,27 +46,30 @@ Settled. Everything below assumes these; recorded so we don't relitigate at hour
 This is the product. Five beats, in order. The site is a setup and a punchline, and every build
 decision serves the timing.
 
-### 01 · La page d'accueil vend, sans ironie
+### 01 · La page d'accueil inspire, sans ironie
 
 Full-bleed photography, generous white space, a serif masthead. Nav reads
-*Destinations · La Flotte · Conciergerie · Journal*. Testimonials, an Instagram-style grid, a fleet
-strip. Nothing here is a joke. If a real broker's marketing director would sign it off, it's working.
+*Destinations · Les Appareils · Le Journal*. Reader carnets, a destination grid, an aircraft
+explainer. Nothing here is a joke. If a real travel magazine's editor would sign it off, it's working.
 
-### 02 · Les filtres sont généreux
+### 02 · Trois filtres, et pas de destination
 
-Departure from the real French business-aviation hubs — Le Bourget, Nice-Côte d'Azur,
-Cannes-Mandelieu, Toulon-Hyères. Destination, dates, passenger count, cabin class, and an
-*ambiance* filter (plage / neige / désert / archipel). Make the choice architecture lavish. Every
-extra filter raises the fall.
+**Au départ de** — the real French business-aviation hubs: Le Bourget, Nice-Côte d'Azur,
+Cannes-Mandelieu, Toulon-Hyères, Lyon, Bordeaux. **Combien de temps** — a weekend, four days, a
+week, longer. **Quelle ambiance** — plage / neige / désert / archipel / vignoble, multi-select.
+
+The absent field is the important one. There is no *destination* input, because you are not looking
+up a trip you already chose — you are asking where to go. That's what makes the empty result a
+judgement rather than a stock problem.
 
 ### 03 · La recherche se donne en spectacle
 
 Four to six seconds of staged work:
 
 ```
-● Interrogation de 340 opérateurs…
-● Vérification des créneaux — Le Bourget
-● Calcul de l'empreinte carbone…
+● Analyse de 214 destinations…
+● Croisement avec vos disponibilités…
+● Évaluation de l'empreinte carbone…
 ○ ─────────────────────────────
         ▓▓▓▓▓▓▓▓░░░░  73 %
 ```
@@ -68,8 +83,8 @@ photographic, expensive. This page strips to stark type on flat ground — no im
 just a number and an argument. The visual whiplash does half the work.
 
 > **0**
-> Aucun vol ne correspond à votre recherche.
-> *Ce n'est pas une erreur. Nous n'en proposerons jamais.*
+> Aucune destination ne correspond à votre recherche.
+> *Ce n'est pas une erreur. Nous n'en recommanderons aucune.*
 
 ### 05 · Puis ça devient constructif
 
@@ -145,7 +160,8 @@ Nine routes, six of them generated from one content collection.
 | `/destinations` | Index, editorial grid |
 | `/destinations/[slug]` | × 6, from content collection |
 | `/resultats` | The payload — reads query params |
-| `/la-flotte` | Real aircraft, real fuel burn |
+| `/les-appareils` | Real aircraft, real fuel burn |
+| `/journal` | Editorial — a guide needs one |
 | `/sources` | Méthodologie et références |
 | `/a-propos` | The truth, for anyone who looks |
 | `/404` | In character |
@@ -155,8 +171,9 @@ Nine routes, six of them generated from one content collection.
 > shareable, it works with JavaScript disabled, and the search theatre becomes a progressive
 > enhancement rather than a dependency.
 
-`/la-flotte` is quietly the best page on the site. List actual aircraft — Falcon 7X, Citation XLS,
-Global 7500 — with their genuine specifications, fuel burn included, presented with complete
+`/les-appareils` is quietly the best page on the site. Framed as the guide's "which aircraft suits
+which escapade" explainer — exactly what a travel guide to private aviation would carry — it lists
+actual aircraft with genuine specifications, cruise fuel burn included, presented with complete
 admiration. It reads as luxury spec-porn and as an indictment, and you don't write a single joke.
 
 ---
@@ -191,10 +208,10 @@ you're driving Claude Code, and they're honest about where the time actually goe
 
 | # | Phase | Contenu | Est. |
 |---|---|---|---|
-| 00 | Socle | Astro scaffold, Vercel project, domain + DNS, design tokens, fonts, deploy pipeline green. | 0,5 j |
-| 01 | Identité & accueil | Register A design system, hero, destination cards, fleet strip, testimonials, footer. | 1 – 1,5 j |
-| 02 | Formulaire & mise en scène | Filter island, query-param submit, staged search sequence, transition to `/resultats`. | 1 j |
-| 03 | L'écran zéro | Register B, the chart, the sourced figures, the ICCT screen, `/sources`. | 1 j |
+| 00 | Socle | Astro scaffold, Vercel project, domain + DNS, design tokens, fonts, deploy pipeline green. ✅ | 0,5 j |
+| 01 | Identité & accueil | Register A design system, hero, destination cards, aircraft strip, carnets, footer. ✅ | 1 – 1,5 j |
+| 02 | Formulaire & mise en scène | Staged search sequence over the existing GET form, transition to `/resultats`. ✅ | 0,5 – 1 j |
+| 03 | L'écran zéro | The chart, the sourced figures, the ICCT screen, `/sources`. Register B shell already stands. | 1 j |
 | 04 | Destinations & alternatives | Content collection, 6 destination pages, alternatives with real journey times. **Copy-heavy.** | 1,5 – 2 j |
 | 05 | Finitions | OG images, meta, `/a-propos`, 404, a11y pass, reduced-motion, Lighthouse. | 0,5 – 1 j |
 
@@ -206,18 +223,20 @@ rushed without the conceit collapsing.
 
 ## Risques
 
-**Être pris pour un vrai courtier.** Deadpan is the right call and it carries real exposure. Guard
-rails: an invented brand borrowing no existing operator's name, logo or imagery; **no booking flow,
-no email capture, no phone number** anywhere; a findable `/a-propos`; an OG description that doesn't
-actively deceive a search engine. Stay clearly on the parody side of French advertising law.
+**Être pris pour un vrai service.** Much reduced by the guide framing — a magazine that recommends
+destinations is not a regulated commercial service, and there is no transaction to be misled about.
+The remaining guard rails are cheap, so keep them: an invented brand borrowing no existing
+operator's or publication's name, logo or imagery; **no booking flow, no price, no email capture, no
+phone number** anywhere; a findable `/a-propos`; an OG description that doesn't actively deceive a
+search engine.
 
 **Le problème du rebond.** The payload only fires after a search. Someone who lands, admires the hero
 and leaves has seen a site that *glorifies* private jets. Mitigate by putting the argument on the
 destination pages too, plus a quiet line in the footer.
 
-**Faux témoignages, vrais visages.** Never put a stock photograph of a real person next to a
-fabricated quote. Use initials and a city, set typographically. « Camille R., Neuilly » is funnier
-than a face anyway.
+**Faux carnets, vrais visages.** Never put a stock photograph of a real person next to a fabricated
+quote. Use initials and a city, set typographically. « Camille R., Neuilly » is funnier than a face
+anyway.
 
 **Accessibilité d'une blague fondée sur un délai.** The search sequence must be skippable, must
 respect `prefers-reduced-motion` (jump straight to the result), and must announce the outcome to a
