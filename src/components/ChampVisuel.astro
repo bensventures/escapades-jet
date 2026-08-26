@@ -16,12 +16,27 @@ interface Props {
   class?: string;
 }
 
-const { haut, bas, voile = 0.28, class: classe = '' } = Astro.props;
+/**
+ * `rest` matters: Astro hands a child component the *parent's* scoped-style id
+ * as a prop, and it only reaches the DOM if the child spreads it onto an
+ * element. Without this, a class passed in from a parent — `class="hero"` —
+ * compiles to `.hero[data-astro-cid-PARENT]` in the parent's stylesheet while
+ * the element only ever carries this component's own id, so the rule silently
+ * never matches and the caller's layout is dropped on the floor.
+ */
+const {
+  haut,
+  bas,
+  voile = 0.28,
+  class: classe = '',
+  ...rest
+} = Astro.props as Props & Record<string, unknown>;
 ---
 
 <div
   class:list={['champ', classe]}
   style={`--champ-haut:${haut}; --champ-bas:${bas}; --champ-voile:${voile};`}
+  {...rest}
 >
   <div class="champ__fond" aria-hidden="true">
     <slot name="fond" />

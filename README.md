@@ -20,7 +20,30 @@ npm run dev      # localhost:4321
 npm run build    # → dist/
 npm run preview  # serve the built site
 npm run check    # astro + typescript diagnostics
+npm run verif    # dead links, orphan scoped styles, heading structure (run after build)
 ```
+
+### Passer une classe à un composant enfant
+
+`npm run verif` exists mainly to catch one Astro trap, which cost real debugging time here.
+
+Astro scopes a component's styles by rewriting `.hero` to `.hero[data-astro-cid-PARENT]` and stamping
+that attribute on the elements in *its own* template. When you pass a class down to a child
+component — `<ChampVisuel class="hero">` — the rule is still compiled against the **parent's** scope
+id, but the rendered element only carries the **child's**. The selector never matches, the styles
+vanish, and nothing warns you: the build passes, `astro check` passes, the class is right there in
+the DOM.
+
+The child has to forward the parent's scope, which arrives among its rest props:
+
+```astro
+const { haut, bas, class: classe = '', ...rest } = Astro.props;
+---
+<div class:list={['champ', classe]} {...rest}>
+```
+
+`ChampVisuel` does this. Any future component that accepts a `class` from a parent must too — or
+style a wrapper the parent owns instead.
 
 ## Structure
 

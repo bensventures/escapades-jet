@@ -4,82 +4,133 @@ import { MODES, ECHELLE, DEBORDEMENT, SOURCES } from '~/data/emissions';
 /**
  * Le comparatif.
  *
- * The only data visualisation on the site. Bars are drawn to a scale where the
- * TGV sliver is still visible, which means the private-jet bar cannot fit — and
- * it is drawn at the *low* end of the sourced range, so the chart argues with
- * the most generous assumption available to it and still runs off the page.
+ * The only data visualisation on the site, and the bars are drawn at true
+ * relative size — including the one that does not fit.
  *
- * That is not a design trick. It is what the numbers do.
+ * The chart is its own horizontal scroll region. At a scale where the TGV
+ * sliver is still visible, the private-jet bar is more than four screen-widths
+ * long, so the reader has to physically scroll to find its end. Clipping it
+ * would have been tidier and would have thrown away the whole argument; letting
+ * it overflow the page would break the layout. A scroll region is the only
+ * place the real proportion can actually exist.
+ *
+ * It is drawn at the *low* end of the sourced range, so the chart argues with
+ * the most generous assumption available to it and still runs off the page.
  */
 
-const largeur = (m: (typeof MODES)[number]) => {
-  const v = Array.isArray(m.valeur) ? m.valeur[1] : m.valeur;
-  return (v / ECHELLE) * 100;
-};
+const valeurHaute = (m: (typeof MODES)[number]) =>
+  Array.isArray(m.valeur) ? m.valeur[1] : m.valeur;
+
+/** Each mode as a percentage of the scale. The jet's is far over 100. */
+const parts = MODES.map((m) => (valeurHaute(m) / ECHELLE) * 100);
+
+/** The rail is as wide as the longest bar, so the scroll distance is exact. */
+const rail = Math.max(...parts);
+
+/** A bar's width within that rail. */
+const dansRail = (part: number) => (part / rail) * 100;
 ---
 
 <figure class="comparatif">
   <figcaption class="comparatif__tete">
     <p class="label comparatif__unite">grammes de CO₂e par passager · kilomètre</p>
+    <button class="derouler label" type="button" data-derouler>
+      Dérouler la barre <span aria-hidden="true">→</span>
+    </button>
   </figcaption>
 
-  <div class="barres" data-barres>
-    {
-      MODES.map((m) => (
-        <div class:list={['ligne', { 'ligne--jet': m.hors_cadre }]}>
-          <div class="ligne__tete">
-            <span class="ligne__nom">{m.libelle}</span>
-            <span class="ligne__valeur">{m.affichage}</span>
-          </div>
+  <div class="cadre" data-cadre>
+    <div class="defilement" data-defilement tabindex="0" role="group" aria-label="Comparatif des émissions, défilement horizontal">
+      <div class="rail" data-barres style={`width:${rail.toFixed(2)}%`}>
+        {
+          MODES.map((m, i) => (
+            <div class:list={['ligne', { 'ligne--jet': m.hors_cadre }]}>
+              <div class="ligne__tete">
+                <span class="ligne__nom">{m.libelle}</span>
+                <span class="ligne__valeur">{m.affichage}</span>
+              </div>
 
-          <div class="piste">
-            <div
-              class="barre"
-              data-barre
-              style={`--part:${largeur(m).toFixed(2)}`}
-              role="img"
-              aria-label={`${m.libelle} : ${m.affichage} grammes de CO2 équivalent par passager-kilomètre`}
-            />
-            {m.hors_cadre && (
-              <span class="piste__fuite" aria-hidden="true">
-                →
-              </span>
-            )}
-          </div>
+              <div class="piste">
+                <div
+                  class="barre"
+                  data-barre
+                  style={`--part:${dansRail(parts[i]!).toFixed(4)}`}
+                  role="img"
+                  aria-label={`${m.libelle} : ${m.affichage} grammes de CO2 équivalent par passager-kilomètre`}
+                />
+                {m.hors_cadre && (
+                  <span class="bout label">
+                    fin de la barre <span aria-hidden="true">·</span> {DEBORDEMENT.toLocaleString('fr-FR')} largeurs d’écran plus loin
+                  </span>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
 
-          {m.note && <p class="ligne__note">{m.note}</p>}
-        </div>
-      ))
-    }
+    <div class="fuite" data-fuite aria-hidden="true"></div>
   </div>
 
   <p class="comparatif__legende">
-    À cette échelle, la barre du jet privé se poursuit sur environ <b>{`${DEBORDEMENT.toLocaleString('fr-FR')} fois`}</b> la largeur de ce graphique. Nous l’avons tracée sur l’hypothèse la plus
-    basse de la fourchette publiée. Sources&nbsp;:{' '}
+    Les barres sont à l’échelle, celle du jet privé comprise&nbsp;: elle mesure&nbsp;
+    <b>{`${DEBORDEMENT.toLocaleString('fr-FR')} fois`}</b> la largeur de ce graphique, et nous
+    l’avons tracée sur l’hypothèse la plus basse de la fourchette publiée. Sources&nbsp;:{' '}
     <a href={`/sources#${SOURCES.ademe.cle}`}>ADEME</a>,{' '}
     <a href={`/sources#${SOURCES.te.cle}`}>Transport &amp; Environment</a>.
   </p>
 </figure>
 
 <script>
-  // The bars are drawn by default in CSS, so the chart is complete with no
-  // JavaScript at all. Script collapses them first, then grows them back when
-  // the chart scrolls into view — enhancement that can never hide the argument.
-  const bloc = document.querySelector('[data-barres]');
+  const zone = document.querySelector<HTMLElement>('[data-defilement]');
+  const rail = document.querySelector<HTMLElement>('[data-barres]');
+  const cadre = document.querySelector<HTMLElement>('[data-cadre]');
+  const fuite = document.querySelector<HTMLElement>('[data-fuite]');
+  const bouton = document.querySelector<HTMLButtonElement>('[data-derouler]');
 
-  if (bloc) {
-    bloc.classList.add('barres--animables');
+  if (zone && rail && cadre) {
+    const doux = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    // Bars are drawn by default in CSS; script collapses them and grows them
+    // back on reveal, so the chart is complete with JavaScript disabled.
+    //
+    // Observe the frame, never the rail: the rail is over four viewport-widths
+    // wide, so only a fraction of its area can ever be on screen and any
+    // meaningful threshold against it would never be met — which is exactly how
+    // the bars ended up stuck at scaleX(0), invisible.
+    rail.classList.add('rail--animable');
     new IntersectionObserver(
-      (entrees, observateur) => {
-        entrees.forEach((entree) => {
-          if (!entree.isIntersecting) return;
-          entree.target.classList.add('barres--tracees');
-          observateur.unobserve(entree.target);
+      (entrees, obs) => {
+        entrees.forEach((e) => {
+          if (!e.isIntersecting) return;
+          rail.classList.add('rail--trace');
+          obs.unobserve(e.target);
         });
       },
       { threshold: 0.35 },
-    ).observe(bloc);
+    ).observe(cadre);
+
+    // Fade the right edge only while there is more bar to see.
+    const majFuite = () => {
+      const reste = zone.scrollWidth - zone.clientWidth - zone.scrollLeft;
+      fuite?.classList.toggle('fuite--visible', reste > 8);
+      if (bouton) {
+        bouton.textContent = reste > 8 ? 'Dérouler la barre →' : '← Revenir au début';
+      }
+    };
+
+    zone.addEventListener('scroll', majFuite, { passive: true });
+    window.addEventListener('resize', majFuite);
+    majFuite();
+
+    bouton?.addEventListener('click', () => {
+      const auBout = zone.scrollWidth - zone.clientWidth - zone.scrollLeft <= 8;
+      zone.scrollTo({
+        left: auBout ? 0 : zone.scrollWidth,
+        behavior: doux.matches ? 'auto' : 'smooth',
+      });
+    });
   }
 </script>
 
@@ -91,6 +142,11 @@ const largeur = (m: (typeof MODES)[number]) => {
   }
 
   .comparatif__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
     margin-bottom: var(--s-6);
   }
 
@@ -98,23 +154,59 @@ const largeur = (m: (typeof MODES)[number]) => {
     color: var(--ink-3);
   }
 
-  .barres {
+  .derouler {
+    color: var(--brass);
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.15rem;
+    white-space: nowrap;
+  }
+
+  .cadre {
+    position: relative;
+  }
+
+  /* The scroll region. The page never scrolls sideways; this does.
+     overflow-y must be stated: per spec, setting one axis to a non-visible
+     value computes the other to `auto`, which was giving the chart a stray
+     vertical scrollbar for the few pixels the end-cap label overhangs. The
+     padding below reserves room for that label so nothing is clipped. */
+  .defilement {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding-bottom: 2.25rem;
+  }
+
+  .defilement:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 4px;
+  }
+
+  .rail {
     display: flex;
     flex-direction: column;
     gap: var(--s-5);
+    /* width is set inline: the longest bar decides the scroll distance. */
   }
 
+  /* Labels stay pinned at the left edge while the bars run away to the right. */
   .ligne__tete {
+    position: sticky;
+    left: 0;
+    width: fit-content;
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
     gap: var(--s-4);
     margin-bottom: var(--s-2);
+    padding-right: var(--s-4);
+    background: var(--ground);
   }
 
   .ligne__nom {
     font-size: var(--t-sm);
     color: var(--ink);
+    white-space: nowrap;
   }
 
   .ligne__valeur {
@@ -127,31 +219,26 @@ const largeur = (m: (typeof MODES)[number]) => {
 
   .piste {
     position: relative;
-    /* The frame the jet bar cannot fit inside. */
-    overflow: hidden;
     height: 0.6rem;
     background: var(--rule-soft);
   }
 
-  /* Drawn by default: with no JavaScript the chart is already complete. */
   .barre {
     height: 100%;
     background: var(--ink-2);
     width: calc(var(--part) * 1%);
     transform-origin: left;
-    transition: transform 1100ms var(--ease-out);
+    transition: transform 1400ms var(--ease-out);
   }
 
-  /* Script opts the chart into animating, then releases it on scroll. */
-  .barres--animables .barre {
+  .rail--animable .barre {
     transform: scaleX(0);
   }
 
-  .barres--animables.barres--tracees .barre {
+  .rail--animable.rail--trace .barre {
     transform: scaleX(1);
   }
 
-  /* Stagger, so the eye arrives at the last bar last. */
   .ligne:nth-child(2) .barre {
     transition-delay: 90ms;
   }
@@ -164,7 +251,7 @@ const largeur = (m: (typeof MODES)[number]) => {
 
   .ligne--jet .ligne__nom,
   .ligne--jet .ligne__valeur {
-    color: var(--brass); /* the stamped red, in registre B */
+    color: var(--brass);
     font-weight: 600;
   }
 
@@ -172,25 +259,29 @@ const largeur = (m: (typeof MODES)[number]) => {
     background: var(--brass);
   }
 
-  /* Fade and arrow at the frame edge: the bar is going somewhere we cannot show. */
-  .piste__fuite {
+  /* The payoff for scrolling all the way: the end of the bar, labelled. */
+  .bout {
     position: absolute;
-    inset: 0 0 0 auto;
-    width: 4.5rem;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 0.35rem;
-    font-family: var(--f-mono);
-    font-size: 0.6875rem;
-    color: var(--paper);
-    background: linear-gradient(to right, transparent, var(--brass) 62%);
+    right: 0;
+    top: calc(100% + 0.6rem);
+    white-space: nowrap;
+    color: var(--brass);
+    font-size: 0.5625rem;
   }
 
-  .ligne__note {
-    margin-top: var(--s-2);
-    font-size: var(--t-xs);
-    color: var(--ink-3);
+  /* Sits over the right edge of the frame while there is more bar to come. */
+  .fuite {
+    position: absolute;
+    inset: 0 0 2.25rem auto;
+    width: 5rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease-out);
+    background: linear-gradient(to right, transparent, var(--ground) 88%);
+  }
+
+  .fuite--visible {
+    opacity: 1;
   }
 
   .comparatif__legende {
@@ -212,8 +303,8 @@ const largeur = (m: (typeof MODES)[number]) => {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .barres--animables .barre,
-    .barres--animables.barres--tracees .barre {
+    .rail--animable .barre,
+    .rail--animable.rail--trace .barre {
       transform: scaleX(1);
       transition: none;
     }
