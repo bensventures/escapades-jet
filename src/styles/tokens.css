@@ -31,15 +31,20 @@
   --marine: #16323f;
   --marine-deep: #0d212b;
 
-  /* Ink. Slightly green-biased black — never pure #000. */
+  /* Ink. Slightly green-biased black — never pure #000.
+     --ink-3 carries mono labels at 9–12px, so it is set for a 4.5:1 ratio on
+     --ground rather than for looks; a lighter grey failed WCAG AA outright. */
   --ink: #1a1d1c;
   --ink-2: #55595a;
-  --ink-3: #8a8d8a;
+  --ink-3: #5e615e;
   --ink-on-marine: #e8e4dc;
   --ink-2-on-marine: #a8b3b7;
 
-  /* The single accent. Brass, not gold — restraint reads as money. */
-  --brass: #9a7b4f;
+  /* The single accent. Brass, not gold — restraint reads as money.
+     Darkened from a lighter brass to clear 4.5:1 on both light grounds: it
+     carries eyebrow labels, which are small. --brass-light is only ever used
+     on the marine fields, where it already passes comfortably. */
+  --brass: #785d33;
   --brass-light: #b99a6d;
 
   --rule: #cfc9bf;
@@ -54,7 +59,7 @@
   --refus-paper: #f7f7f5;
   --refus-ink: #111312;
   --refus-ink-2: #4b4e4d;
-  --refus-ink-3: #82857f;
+  --refus-ink-3: #646762;
   --refus-rule: #c9c9c3;
   --refus-rule-soft: #dcdcd6;
 

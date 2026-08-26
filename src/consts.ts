@@ -16,10 +16,15 @@ export const SITE = {
   langue: 'fr-FR',
 } as const;
 
+/**
+ * Every nav entry points at a page that exists. « Le Journal » was here as set
+ * dressing and has been removed rather than pointed at « # »: a link that goes
+ * nowhere reads as a broken site, and this one trades entirely on looking
+ * credible.
+ */
 export const NAV = [
   { libelle: 'Destinations', href: '/destinations' },
   { libelle: 'Les Appareils', href: '/les-appareils' },
-  { libelle: 'Le Journal', href: '/journal' },
 ] as const;
 
 /** Real French business-aviation hubs. The authenticity is the setup. */

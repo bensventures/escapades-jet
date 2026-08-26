@@ -7,7 +7,7 @@ import CarteDestination from '~/components/CarteDestination.astro';
 import Recherche from '~/components/Recherche.astro';
 import { SITE, AEROPORTS } from '~/consts';
 import { DESTINATIONS } from '~/data/destinations';
-import { FLOTTE } from '~/data/flotte';
+import { FLOTTE, co2ParHeure, fr } from '~/data/flotte';
 import { TEMOIGNAGES } from '~/data/temoignages';
 
 const [vedette, ...autres] = DESTINATIONS;
@@ -85,11 +85,11 @@ const [vedette, ...autres] = DESTINATIONS;
       <header class="section__tete">
         <div>
           <p class="label section__eyebrow">Les appareils</p>
-          <h2 class="display section__titre">Quel appareil pour quelle escapade&nbsp;?</h2>
+          <h2 class="display section__titre">Ce qu’ils consomment.</h2>
         </div>
         <p class="section__intro">
-          Le choix dépend de la distance, de la longueur de piste au terrain d’arrivée et du nombre
-          de voyageurs. Voici les quatre catégories que vous rencontrerez le plus souvent.
+          Quatre appareils couramment affrétés au départ de France. Chiffres constructeurs, en
+          croisière, arrondis.
         </p>
       </header>
 
@@ -114,8 +114,16 @@ const [vedette, ...autres] = DESTINATIONS;
                     <dt class="label">Vitesse de croisière</dt>
                     <dd>{a.vitesse.toLocaleString('fr-FR')} km/h</dd>
                   </div>
+                  <div>
+                    <dt class="label">Consommation</dt>
+                    <dd>{a.consommation.toLocaleString('fr-FR')} L/h</dd>
+                  </div>
+                  <div class="appareil__co2">
+                    <dt class="label">CO₂ par heure de vol</dt>
+                    <dd>{fr(co2ParHeure(a))} t</dd>
+                  </div>
                 </dl>
-                <p class="appareil__argument">{a.argument}</p>
+                <p class="appareil__usage">{a.usage}</p>
               </li>
             ))
           }
@@ -123,7 +131,7 @@ const [vedette, ...autres] = DESTINATIONS;
       </div>
 
       <a class="lien-suite lien-suite--clair label" href="/les-appareils">
-        Fiches techniques complètes <span aria-hidden="true">→</span>
+        Ce que cela représente <span aria-hidden="true">→</span>
       </a>
     </div>
   </section>
@@ -454,7 +462,14 @@ const [vedette, ...autres] = DESTINATIONS;
     font-variant-numeric: tabular-nums;
   }
 
-  .appareil__argument {
+  /* The consumption row is styled exactly like the others — no emphasis, no
+     colour. Presenting it as one more specification is what makes it land. */
+  .appareil__co2 {
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--rule-on-marine);
+  }
+
+  .appareil__usage {
     font-size: var(--t-sm);
     color: var(--ink-2-on-marine);
     line-height: 1.55;

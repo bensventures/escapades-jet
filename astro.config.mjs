@@ -8,8 +8,10 @@ export default defineConfig({
   output: 'static',
   integrations: [
     sitemap({
-      // /resultats is noindex — listing it in the sitemap would contradict that.
-      filter: (page) => !page.includes('/resultats'),
+      // Keep the sitemap consistent with the pages' own robots meta: anything
+      // marked noindex must not be advertised here.
+      filter: (page) =>
+        !['/resultats', '/mentions-legales', '/404'].some((chemin) => page.includes(chemin)),
     }),
   ],
   build: {

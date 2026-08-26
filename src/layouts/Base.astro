@@ -30,6 +30,7 @@ const { titre, description, registre = 'vente', noindex = false } = Astro.props;
 
 const titreComplet = titre === SITE.nom ? titre : `${titre} — ${SITE.nom}`;
 const canonique = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+const partage = new URL('/og.png', Astro.site ?? SITE.url);
 ---
 
 <!doctype html>
@@ -48,6 +49,13 @@ const canonique = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
     <meta property="og:title" content={titreComplet} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonique.href} />
+    <meta property="og:image" content={partage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Voyager en jet privé n’a aucun sens. Ne le faites pas. Un graphique compare les émissions par passager et par kilomètre : la barre du jet privé sort du cadre."
+    />
     <meta name="twitter:card" content="summary_large_image" />
 
     <meta name="theme-color" content="#e7e3dc" />

@@ -67,9 +67,12 @@ const chemin = Astro.url.pathname;
     width: 1px;
   }
 
+  /* Sticky, not fixed: the header stays in flow and reserves its own height, so
+     it can never overlap the top of a page. Only the hero variant leaves the
+     flow, and there the hero's own padding clears it. */
   .entete {
-    position: fixed;
-    inset: 0 0 auto;
+    position: sticky;
+    top: 0;
     z-index: 50;
     background: var(--paper);
     border-bottom: 1px solid var(--rule);
@@ -81,6 +84,8 @@ const chemin = Astro.url.pathname;
 
   /* Transparent over a dark hero, until scrolled past it. */
   .entete--survol {
+    position: fixed;
+    inset: 0 0 auto;
     background: transparent;
     border-bottom-color: transparent;
     color: var(--ink-on-marine);

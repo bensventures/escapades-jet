@@ -3,6 +3,7 @@ import Base from '~/layouts/Base.astro';
 import Entete from '~/components/Entete.astro';
 import PiedDePage from '~/components/PiedDePage.astro';
 import Comparatif from '~/components/Comparatif.astro';
+import Alternatives from '~/components/Alternatives.astro';
 import { AEROPORTS, DUREES, AMBIANCES } from '~/consts';
 import { CHIFFRES, SOURCES } from '~/data/emissions';
 
@@ -45,11 +46,12 @@ const vocabJson = JSON.stringify(VOCABULAIRE).replace(/</g, '\\u003c');
 
       <p class="verdict__zero display">0</p>
 
-      <h1 class="verdict__titre display">Aucune destination ne correspond à votre recherche.</h1>
+      <h1 class="verdict__titre display">Voyager en jet privé n’a aucun sens. Ne le faites pas.</h1>
 
       <p class="verdict__sous">
-        Ce n’est pas une erreur, et ce n’est pas un manque de disponibilité. Nous n’en recommanderons
-        aucune.
+        Ce n’est pas une erreur, et ce n’est pas un manque de disponibilité. Nous ne vous
+        proposerons aucune destination, parce qu’aucune ne le justifie — et qu’aucune ne l’a jamais
+        justifié.
       </p>
 
       <p class="verdict__requete" data-requete hidden></p>
@@ -58,14 +60,83 @@ const vocabJson = JSON.stringify(VOCABULAIRE).replace(/</g, '\\u003c');
 
   <section class="explication">
     <div class="page">
-      <div class="explication__corps">
-        <p class="explication__chapeau">
-          Nous avons passé une saison à constituer ce guide. Puis nous avons calculé ce que coûtait
-          réellement chacune de ces escapades, et nous avons arrêté de les recommander.
-        </p>
-      </div>
+      <p class="explication__chapeau">
+        Nous avons passé une saison à constituer ce guide. Puis nous avons calculé ce que coûtait
+        réellement chacune de ces escapades. Voici ce que nous avons trouvé.
+      </p>
     </div>
   </section>
+
+  <!-- ========================= LE COMPARATIF ======================= -->
+  <section class="section-graphique">
+    <div class="page page--narrow">
+      <p class="label section__eyebrow">Ce que nous avons trouvé</p>
+      <h2 class="display section__titre">
+        Un jet privé émet cinq à quatorze fois plus qu’un avion de ligne, par passager.
+      </h2>
+      <Comparatif />
+    </div>
+  </section>
+
+  <!-- ====================== L'ÉCHELLE MONDIALE ===================== -->
+  <section class="constat">
+    <div class="page page--narrow">
+      <p class="constat__phrase display">
+        En 2023, les jets privés ont émis davantage de gaz à effet de serre que
+        <b>l’ensemble des vols au départ de Heathrow</b>.
+      </p>
+      <p class="constat__attribution label">
+        <a href={`/sources#${SOURCES.icct.cle}`}>ICCT, juin 2025</a>
+      </p>
+
+      <dl class="chiffres">
+        {
+          [CHIFFRES.mondial2023, CHIFFRES.croissance, CHIFFRES.partAviation].map((c) => (
+            <div class="chiffre">
+              <dt class="chiffre__valeur display">{c.valeur}</dt>
+              <dd class="chiffre__libelle">{c.libelle}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- ======================== L'ÉCHELLE HUMAINE ==================== -->
+  <section class="section-humaine">
+    <div class="page page--narrow">
+      <p class="humaine__phrase">
+        Une heure de vol en jet privé émet environ <b>deux tonnes de CO₂</b>. L’empreinte carbone
+        annuelle moyenne d’un résident de l’Union européenne est de <b>8,2 tonnes</b>.
+      </p>
+      <p class="humaine__conclusion">
+        Soit près d’un quart d’une année, en soixante minutes.
+      </p>
+      <p class="humaine__attribution label">
+        <a href={`/sources#${SOURCES.te.cle}`}>Transport &amp; Environment</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ========================== L'INÉGALITÉ ======================== -->
+  <section class="inegalite">
+    <div class="page page--narrow">
+      <p class="label section__eyebrow">Et pour qui</p>
+      <p class="inegalite__phrase display">
+        En 2018, <b>1 %</b> de la population mondiale était responsable de la moitié des émissions de
+        l’aviation. Environ <b>80 %</b> de l’humanité n’a jamais pris l’avion.
+      </p>
+      <p class="inegalite__texte">
+        Ce sont, très largement, les mêmes personnes qui subissent le plus durement les effets du
+        dérèglement climatique.
+      </p>
+      <p class="inegalite__attribution label">
+        <a href={`/sources#${SOURCES.stayGrounded.cle}`}>Stay Grounded / Rester sur Terre, 2023</a>
+      </p>
+    </div>
+  </section>
+
+  <Alternatives />
 
   <PiedDePage slot="pied" />
 </Base>
@@ -117,7 +188,7 @@ const vocabJson = JSON.stringify(VOCABULAIRE).replace(/</g, '\\u003c');
 
 <style>
   .verdict {
-    padding-block: clamp(8rem, 18vh, 12rem) var(--s-8);
+    padding-block: clamp(4rem, 11vh, 7rem) var(--s-8);
     border-bottom: 1px solid var(--rule);
   }
 
@@ -169,5 +240,142 @@ const vocabJson = JSON.stringify(VOCABULAIRE).replace(/</g, '\\u003c');
     line-height: 1.42;
     max-width: 38ch;
     color: var(--ink);
+  }
+
+  /* -------------------------- le graphique ------------------------- */
+
+  .section-graphique {
+    padding-block: var(--s-7) var(--s-9);
+  }
+
+  .section__eyebrow {
+    color: var(--ink-3);
+    margin-bottom: var(--s-3);
+  }
+
+  .section__titre {
+    font-size: var(--t-xl);
+    max-width: 26ch;
+    margin-bottom: var(--s-8);
+  }
+
+  /* --------------------------- le constat -------------------------- */
+
+  .constat {
+    padding-block: var(--s-9);
+    background: var(--refus-ink);
+    color: var(--refus-paper);
+  }
+
+  .constat__phrase {
+    font-size: var(--t-2xl);
+    line-height: 1.12;
+    max-width: 22ch;
+  }
+
+  .constat__phrase b {
+    font-weight: 400;
+    font-style: italic;
+    color: #f0607f; /* lifted from the stamped red for contrast on near-black */
+  }
+
+  .constat__attribution {
+    margin-top: var(--s-5);
+    color: #8f9490;
+  }
+
+  .constat__attribution a {
+    color: inherit;
+  }
+
+  .chiffres {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--s-6);
+    margin: var(--s-8) 0 0;
+    padding-top: var(--s-6);
+    border-top: 1px solid #2e3330;
+  }
+
+  .chiffre__valeur {
+    font-size: var(--t-xl);
+    color: var(--refus-paper);
+  }
+
+  .chiffre__libelle {
+    margin: var(--s-2) 0 0;
+    font-size: var(--t-sm);
+    color: #a8ada8;
+    line-height: 1.45;
+  }
+
+  /* ------------------------ l'échelle humaine ---------------------- */
+
+  .section-humaine {
+    padding-block: var(--s-9);
+  }
+
+  .humaine__phrase {
+    font-size: var(--t-lg);
+    line-height: 1.44;
+    max-width: 40ch;
+    color: var(--ink-2);
+  }
+
+  .humaine__phrase b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .humaine__conclusion {
+    margin-top: var(--s-5);
+    font-family: var(--f-display);
+    font-size: var(--t-xl);
+    line-height: 1.16;
+    max-width: 20ch;
+    color: var(--brass);
+  }
+
+  .humaine__attribution {
+    margin-top: var(--s-5);
+    color: var(--ink-3);
+  }
+
+  .humaine__attribution a {
+    color: inherit;
+  }
+
+  /* --------------------------- l'inégalité -------------------------- */
+
+  .inegalite {
+    padding-block: var(--s-9);
+    border-top: 1px solid var(--rule);
+  }
+
+  .inegalite__phrase {
+    font-size: var(--t-xl);
+    line-height: 1.2;
+    max-width: 28ch;
+    margin-top: var(--s-4);
+  }
+
+  .inegalite__phrase b {
+    font-weight: 400;
+    color: var(--brass);
+  }
+
+  .inegalite__texte {
+    margin-top: var(--s-5);
+    color: var(--ink-2);
+    max-width: 44ch;
+  }
+
+  .inegalite__attribution {
+    margin-top: var(--s-5);
+    color: var(--ink-3);
+  }
+
+  .inegalite__attribution a {
+    color: inherit;
   }
 </style>

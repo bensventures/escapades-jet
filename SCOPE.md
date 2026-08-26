@@ -83,8 +83,12 @@ photographic, expensive. This page strips to stark type on flat ground — no im
 just a number and an argument. The visual whiplash does half the work.
 
 > **0**
-> Aucune destination ne correspond à votre recherche.
-> *Ce n'est pas une erreur. Nous n'en recommanderons aucune.*
+> Voyager en jet privé n'a aucun sens. Ne le faites pas.
+> *Ce n'est pas une erreur, et ce n'est pas un manque de disponibilité. Nous ne vous proposerons
+> aucune destination, parce qu'aucune ne le justifie — et qu'aucune ne l'a jamais justifié.*
+
+**Present tense, unconditional.** « Nous ne recommandons plus » concedes that it was once reasonable.
+It never was, and the copy must not imply a change of heart it never had.
 
 ### 05 · Puis ça devient constructif
 
@@ -134,6 +138,9 @@ screen carries a footnote link to a `/sources` page holding the full citation.
 | Budget annuel moyen, UE | 8,2 t CO₂e / an | Transport & Environment |
 | Émissions mondiales, jets privés 2023 | 19,5 Mt CO₂e | ICCT (juin 2025) |
 | Croissance sur dix ans | + 25 % | ICCT (juin 2025) |
+| **1 % de la population = la moitié des émissions de l'aviation** | **2018** | Stay Grounded (nov. 2023) |
+| Part de l'humanité n'ayant jamais pris l'avion | ≈ 80 % | Stay Grounded (nov. 2023) |
+| Surcoût d'un siège en classe affaires | 2,6 à 4,3 × | Stay Grounded (nov. 2023) |
 
 > **La statistique qui tue** — ICCT, juin 2025: private jets emitted more greenhouse gas in 2023 than
 > *every single flight departing Heathrow* that year. One line, no chart needed. Give it its own screen.
@@ -147,6 +154,11 @@ but a number on a satire site gets read adversarially — and that's the point.
   <https://www.transportenvironment.org/articles/private-jets-can-the-super-rich-supercharge-zero-emission-aviation>
 - ICCT (juin 2025), *Air and greenhouse gas pollution from private jets, 2023*
   <https://theicct.org/publication/air-and-ghg-pollution-from-private-jets-2023-jun25/>
+- Stay Grounded / Rester sur Terre (nov. 2023), *Fiche d'information — les jets privés*
+  <https://stay-grounded.org/wp-content/uploads/2023/11/Stay-Grounded-factsheet-private-jets-FR-2023-11.pdf>
+  — carries the inequality framing the other three lack. Note: only page 3 of 4 was machine-readable
+  locally; the remaining pages are set in subset-encoded display fonts. Worth a manual read before
+  drawing anything further from it.
 
 ---
 
@@ -154,17 +166,21 @@ but a number on a satire site gets read adversarially — and that's the point.
 
 Nine routes, six of them generated from one content collection.
 
-| Route | Rôle |
-|---|---|
-| `/` | Accueil — the sell |
-| `/destinations` | Index, editorial grid |
-| `/destinations/[slug]` | × 6, from content collection |
-| `/resultats` | The payload — reads query params |
-| `/les-appareils` | Real aircraft, real fuel burn |
-| `/journal` | Editorial — a guide needs one |
-| `/sources` | Méthodologie et références |
-| `/a-propos` | The truth, for anyone who looks |
-| `/404` | In character |
+| Route | Rôle | |
+|---|---|---|
+| `/` | Accueil — the sell | ✅ |
+| `/destinations` | Catalogue, grouped by ambiance | ✅ |
+| `/destinations/[slug]` | × 6 — the refusal, then the alternative | ✅ |
+| `/resultats` | The payload — reads query params | ✅ |
+| `/les-appareils` | Real aircraft, real fuel burn, no adjectives | ✅ |
+| `/sources` | Méthodologie et références | ✅ |
+| `/a-propos` | The truth, for anyone who looks | ✅ |
+| `/mentions-legales` | Required by the LCEN | ⚠️ placeholders |
+| `/404` | In character, then useful | ✅ |
+
+`/journal` was dropped rather than pointed at `#`. A nav link that goes nowhere reads as a broken
+site, and this one trades entirely on looking credible. **Every internal link in the built output
+resolves** — worth re-checking after any route change.
 
 > **Décision d'architecture** — `/resultats` must be a **real page reading real query params**, not a
 > JS overlay on the homepage. That single choice buys three things: the punchline is linkable and
@@ -211,9 +227,9 @@ you're driving Claude Code, and they're honest about where the time actually goe
 | 00 | Socle | Astro scaffold, Vercel project, domain + DNS, design tokens, fonts, deploy pipeline green. ✅ | 0,5 j |
 | 01 | Identité & accueil | Register A design system, hero, destination cards, aircraft strip, carnets, footer. ✅ | 1 – 1,5 j |
 | 02 | Formulaire & mise en scène | Staged search sequence over the existing GET form, transition to `/resultats`. ✅ | 0,5 – 1 j |
-| 03 | L'écran zéro | The chart, the sourced figures, the ICCT screen, `/sources`. Register B shell already stands. | 1 j |
-| 04 | Destinations & alternatives | Content collection, 6 destination pages, alternatives with real journey times. **Copy-heavy.** | 1,5 – 2 j |
-| 05 | Finitions | OG images, meta, `/a-propos`, 404, a11y pass, reduced-motion, Lighthouse. | 0,5 – 1 j |
+| 03 | L'écran zéro | The chart, the sourced figures, the ICCT screen, `/sources`. ✅ | 1 j |
+| 04 | Destinations & alternatives | 6 destination pages + index, alternatives with real journey times. **Copy-heavy.** ✅ | 1,5 – 2 j |
+| 05 | Finitions | OG image, meta, `/a-propos`, `/mentions-legales`, 404, a11y pass, robots. ✅ | 0,5 – 1 j |
 
 **Total : 5,5 – 7 jours.** The critical path is not code — it's French copywriting. Six destination
 pages in convincing luxury-broker voice is the largest single line item, and the one that can't be
@@ -231,8 +247,13 @@ phone number** anywhere; a findable `/a-propos`; an OG description that doesn't 
 search engine.
 
 **Le problème du rebond.** The payload only fires after a search. Someone who lands, admires the hero
-and leaves has seen a site that *glorifies* private jets. Mitigate by putting the argument on the
-destination pages too, plus a quiet line in the footer.
+and leaves has seen a site that *glorifies* private jets.
+
+Solved by making the destination pages themselves the refusal. They open straight onto the verdict
+in Register B — no brochure copy above it. The seduction is carried entirely by the cards on the
+homepage and the catalogue: **the card sells, the page refuses.** An earlier version put the full
+travel-magazine treatment on the destination page and closed with the argument, which made the page
+argue against itself and buried the point below three screens of copy.
 
 **Faux carnets, vrais visages.** Never put a stock photograph of a real person next to a fabricated
 quote. Use initials and a city, set typographically. « Camille R., Neuilly » is funnier than a face

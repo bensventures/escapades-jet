@@ -40,6 +40,13 @@ export const SOURCES: Record<string, Source> = {
     annee: 'juin 2025',
     url: 'https://theicct.org/publication/air-and-ghg-pollution-from-private-jets-2023-jun25/',
   },
+  stayGrounded: {
+    cle: 'stayGrounded',
+    organisme: 'Stay Grounded / Rester sur Terre',
+    titre: 'Fiche d’information — les jets privés',
+    annee: 'novembre 2023',
+    url: 'https://stay-grounded.org/wp-content/uploads/2023/11/Stay-Grounded-factsheet-private-jets-FR-2023-11.pdf',
+  },
 };
 
 export interface Mode {
@@ -128,7 +135,40 @@ export const CHIFFRES = {
     libelle: 'la part des jets privés dans les émissions de l’aviation civile',
     source: 'icct',
   },
+  unPourCent: {
+    valeur: '1 %',
+    libelle:
+      'de la population mondiale était responsable de la moitié des émissions de l’aviation en 2018',
+    source: 'stayGrounded',
+  },
+  jamaisVole: {
+    valeur: '80 %',
+    libelle: 'de l’humanité n’a jamais mis les pieds dans un avion',
+    source: 'stayGrounded',
+  },
+  classeAffaires: {
+    valeur: '2,6 à 4,3 ×',
+    libelle: 'les émissions par passager d’un siège en classe affaires, par rapport à l’économique',
+    source: 'stayGrounded',
+  },
+  kerosene: {
+    valeur: '≈ 2,5 kg',
+    libelle: 'de CO₂ par litre de kérosène brûlé, à la combustion',
+    source: 'ademe',
+  },
 } as const;
+
+/**
+ * Combustion factor for Jet A-1, kg CO₂ per litre burnt.
+ *
+ * Direct combustion only. It excludes the non-CO₂ effects of high-altitude
+ * aviation — contrails, nitrogen oxides — which would widen every gap on this
+ * site rather than narrow it. Understating our own case is the habit here.
+ */
+export const KG_CO2_PAR_LITRE = 2.5;
+
+/** Reference budget: the average annual footprint of an EU resident, tonnes. */
+export const BUDGET_ANNUEL_UE = 8.2;
 
 /** How far the private-jet bar runs past the edge, at ECHELLE. */
 export const DEBORDEMENT = Math.round((1125 / ECHELLE) * 10) / 10;

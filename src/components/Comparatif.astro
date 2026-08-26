@@ -54,10 +54,9 @@ const largeur = (m: (typeof MODES)[number]) => {
   </div>
 
   <p class="comparatif__legende">
-    À cette échelle, la barre du jet privé se poursuit sur environ <b>{DEBORDEMENT} fois</b> la
-    largeur de ce graphique. Nous l’avons tracée sur l’hypothèse la plus basse de la fourchette
-    publiée. Sources&nbsp;:
-    <a href={`/sources#${SOURCES.ademe.cle}`}>ADEME</a>,
+    À cette échelle, la barre du jet privé se poursuit sur environ <b>{`${DEBORDEMENT.toLocaleString('fr-FR')} fois`}</b> la largeur de ce graphique. Nous l’avons tracée sur l’hypothèse la plus
+    basse de la fourchette publiée. Sources&nbsp;:{' '}
+    <a href={`/sources#${SOURCES.ademe.cle}`}>ADEME</a>,{' '}
     <a href={`/sources#${SOURCES.te.cle}`}>Transport &amp; Environment</a>.
   </p>
 </figure>
