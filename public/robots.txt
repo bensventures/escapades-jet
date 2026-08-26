@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# /resultats, /mentions-legales and /404 carry a noindex meta tag. They are
+# deliberately left crawlable — a Disallow here would stop crawlers reading the
+# noindex at all, which is the opposite of the intent.
+
+Sitemap: https://escapadesjetprive.fr/sitemap-index.xml

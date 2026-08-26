@@ -14,11 +14,13 @@ export default defineConfig({
         !['/resultats', '/mentions-legales', '/404'].some((chemin) => page.includes(chemin)),
     }),
   ],
-  build: {
-    // Trailing-slash-free URLs, so /resultats stays clean when we append query params.
-    format: 'file',
-  },
-  trailingSlash: 'never',
+  // Output format and trailing slash are left at Astro's defaults ('directory'
+  // and 'ignore') on purpose. 'directory' emits /resultats/index.html, and
+  // directory-index resolution works on every static host with no config;
+  // 'file' emits /resultats.html, which only answers to a bare /resultats if
+  // the host happens to try the .html extension — that is what made
+  // /resultats?… 404. 'ignore' additionally accepts the URL with or without a
+  // trailing slash. Vercel normalises the canonical form (see vercel.json).
   image: {
     // Destination photography is heavy; let Astro emit modern formats.
     responsiveStyles: true,
