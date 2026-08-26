@@ -1,0 +1,138 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import { DESTINATIONS } from '~/data/destinations';
+
+/**
+ * 404.
+ *
+ * In character, but not at the expense of being useful: the joke is one line,
+ * then the page gets on with helping. A visitor who is lost needs routes out,
+ * not a second gag.
+ */
+---
+
+<Base
+  titre="Page introuvable"
+  description="Cette page n'existe pas."
+  registre="refus"
+  noindex
+>
+  <Entete slot="entete" />
+
+  <section class="quatrecent">
+    <div class="page page--narrow">
+      <p class="label quatrecent__eyebrow">Erreur 404</p>
+      <p class="quatrecent__code display">404</p>
+      <h1 class="display quatrecent__titre">Cette page n’existe pas.</h1>
+      <p class="quatrecent__sous">
+        Contrairement au reste du site, c’est cette fois un accident.
+      </p>
+
+      <nav class="sorties" aria-label="Pages principales">
+        <a href="/">L’accueil</a>
+        <a href="/destinations">Les destinations</a>
+        <a href="/les-appareils">Les appareils</a>
+        <a href="/sources">Sources et méthodologie</a>
+        <a href="/a-propos">À propos de ce site</a>
+      </nav>
+
+      <div class="raccourcis">
+        <p class="label raccourcis__titre">Vous cherchiez peut-être</p>
+        <ul>
+          {
+            DESTINATIONS.map((d) => (
+              <li>
+                <a href={`/destinations/${d.slug}`}>{d.nom}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .quatrecent {
+    padding-block: clamp(3.5rem, 10vh, 6rem) var(--s-9);
+  }
+
+  .quatrecent__eyebrow {
+    color: var(--ink-3);
+  }
+
+  .quatrecent__code {
+    font-size: clamp(5rem, 18vw, 11rem);
+    line-height: 0.86;
+    color: var(--brass);
+    letter-spacing: -0.03em;
+    margin-block: var(--s-4) var(--s-5);
+  }
+
+  .quatrecent__titre {
+    font-size: var(--t-xl);
+  }
+
+  .quatrecent__sous {
+    margin-top: var(--s-3);
+    color: var(--ink-2);
+    max-width: 40ch;
+  }
+
+  .sorties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+  }
+
+  .sorties a {
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: var(--t-sm);
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .sorties a:hover {
+    border-color: var(--brass);
+    color: var(--brass);
+  }
+
+  .raccourcis {
+    margin-top: var(--s-8);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .raccourcis__titre {
+    color: var(--ink-3);
+    margin-bottom: var(--s-3);
+  }
+
+  .raccourcis ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    list-style: none;
+    padding: 0;
+  }
+
+  .raccourcis a {
+    color: var(--ink-2);
+    font-size: var(--t-sm);
+    text-decoration-color: var(--rule);
+    text-underline-offset: 3px;
+  }
+
+  .raccourcis a:hover {
+    color: var(--brass);
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import CarteDestination from '~/components/CarteDestination.astro';
+import { DESTINATIONS } from '~/data/destinations';
+import { AMBIANCES } from '~/consts';
+
+const parAmbiance = AMBIANCES.map((a) => ({
+  ...a,
+  destinations: DESTINATIONS.filter((d) => d.ambiance === a.cle),
+})).filter((g) => g.destinations.length > 0);
+---
+
+<Base
+  titre="Destinations"
+  description="Les destinations retenues par le guide, au départ des terrains français. Plage, neige, désert, archipel."
+>
+  <Entete slot="entete" />
+
+  <section class="tete">
+    <div class="page">
+      <p class="label tete__eyebrow">Le catalogue</p>
+      <h1 class="display tete__titre">Toutes nos destinations.</h1>
+      <p class="tete__chapeau">
+        Six escapades retenues cette saison, toutes à moins de trois heures de vol d’un terrain
+        français ouvert à l’aviation d’affaires. Chacune fait l’objet d’une fiche complète.
+      </p>
+
+      <ul class="filtres">
+        {
+          parAmbiance.map((g) => (
+            <li>
+              <a class="filtre label" href={`#${g.cle}`}>
+                {g.libelle} <span class="filtre__n">{g.destinations.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    parAmbiance.map((g) => (
+      <section class="groupe" id={g.cle}>
+        <div class="page">
+          <h2 class="display groupe__titre">{g.libelle}</h2>
+          <div class="grille">
+            {g.destinations.map((d) => (
+              <CarteDestination destination={d} />
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .tete {
+    padding-block: clamp(3.5rem, 9vh, 6rem) var(--s-7);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tete__eyebrow {
+    color: var(--brass);
+  }
+
+  .tete__titre {
+    font-size: var(--t-2xl);
+    margin: var(--s-4) 0 var(--s-5);
+  }
+
+  .tete__chapeau {
+    font-size: var(--t-md);
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+
+  .filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    list-style: none;
+    padding: 0;
+    margin-top: var(--s-6);
+  }
+
+  .filtre {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 0.5625rem;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .filtre:hover {
+    border-color: var(--brass);
+    color: var(--ink);
+  }
+
+  .filtre__n {
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .groupe {
+    padding-block: var(--s-8);
+    scroll-margin-top: 5rem;
+  }
+
+  .groupe__titre {
+    font-size: var(--t-lg);
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--s-4);
+  }
+</style>

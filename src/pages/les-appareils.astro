@@ -1,0 +1,292 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import {
+  FLOTTE,
+  co2ParHeure,
+  moisDeBudget,
+  co2ParPassager,
+  fr,
+  pluriel,
+} from '~/data/flotte';
+import { SOURCES, KG_CO2_PAR_LITRE, BUDGET_ANNUEL_UE } from '~/data/emissions';
+
+/**
+ * Les appareils.
+ *
+ * The page does not admire them. Every figure here is the manufacturer's own,
+ * converted at a published combustion factor and set against a single
+ * reference — one European's annual carbon footprint. No adjectives are needed
+ * and none are used.
+ */
+
+const moisEnTexte = (m: number): string => {
+  const arrondi = Math.round(m * 10) / 10;
+  if (arrondi < 12) return `${fr(arrondi)} mois`;
+  const annees = arrondi / 12;
+  return `${fr(annees)} ${pluriel(annees, 'année')}`;
+};
+---
+
+<Base
+  titre="Les appareils"
+  description="Ce qu'émettent les quatre jets privés les plus couramment affrétés au départ de France, par heure de vol."
+  registre="refus"
+>
+  <Entete slot="entete" />
+
+  <section class="tete">
+    <div class="page page--narrow">
+      <p class="label tete__eyebrow">Les appareils</p>
+      <h1 class="display tete__titre">Ce que coûte une heure de vol.</h1>
+      <p class="tete__chapeau">
+        Quatre appareils couramment affrétés au départ des terrains français. Les consommations sont
+        celles publiées par les constructeurs. Nous les avons converties en émissions, puis
+        rapportées à une seule référence&nbsp;: l’empreinte carbone annuelle moyenne d’un résident de
+        l’Union européenne, soit {fr(BUDGET_ANNUEL_UE)} tonnes de CO₂.
+      </p>
+    </div>
+  </section>
+
+  <section class="liste">
+    <div class="page page--narrow">
+      {
+        FLOTTE.map((a) => (
+          <article class="appareil">
+            <header class="appareil__tete">
+              <div>
+                <p class="label appareil__cat">{a.categorie}</p>
+                <h2 class="display appareil__nom">{a.modele}</h2>
+                <p class="appareil__constructeur">
+                  {a.constructeur} · {a.passagers} passagers
+                </p>
+              </div>
+              <p class="appareil__chiffre">
+                <span class="appareil__valeur display">{fr(co2ParHeure(a))}</span>
+                <span class="label appareil__unite">
+                  {pluriel(co2ParHeure(a), 'tonne')} de CO₂ par heure
+                </span>
+              </p>
+            </header>
+
+            <p class="appareil__equivalence">
+              Une heure de vol brûle <b>{moisEnTexte(moisDeBudget(a))}</b> du budget carbone annuel
+              d’un Européen.
+            </p>
+
+            <dl class="specs">
+              <div>
+                <dt class="label">Consommation</dt>
+                <dd>{a.consommation.toLocaleString('fr-FR')} L/h</dd>
+              </div>
+              <div>
+                <dt class="label">Par passager, à pleine capacité</dt>
+                <dd>{Math.round(co2ParPassager(a)).toLocaleString('fr-FR')} kg/h</dd>
+              </div>
+              <div>
+                <dt class="label">Rayon d’action</dt>
+                <dd>{a.rayon.toLocaleString('fr-FR')} km</dd>
+              </div>
+              <div>
+                <dt class="label">Usage</dt>
+                <dd>{a.usage}</dd>
+              </div>
+            </dl>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="note">
+    <div class="page page--narrow">
+      <p class="note__phrase display">
+        Aucun de ces chiffres n’est contesté. Ils proviennent des documentations des constructeurs.
+      </p>
+      <ul class="note__points">
+        <li>
+          Conversion à <b>{fr(KG_CO2_PAR_LITRE)} kg de CO₂ par litre</b> de kérosène brûlé, facteur
+          de combustion directe.
+        </li>
+        <li>
+          Le chiffre par passager suppose l’appareil <b>plein</b>. C’est l’hypothèse la plus
+          favorable, et rarement la réalité&nbsp;: ces vols décollent souvent bien en deçà de leur
+          capacité, et parfois à vide pour aller chercher leurs passagers ailleurs.
+        </li>
+        <li>
+          Les effets non-CO₂ de l’aviation en altitude — traînées de condensation, oxydes d’azote —
+          ne sont <b>pas</b> comptés. Ils creuseraient l’écart.
+        </li>
+      </ul>
+      <p class="note__liens">
+        <a href={`/sources#${SOURCES.ademe.cle}`}>Méthodologie et sources</a>
+        <span aria-hidden="true">·</span>
+        <a href="/resultats">Le comparatif complet</a>
+      </p>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .tete {
+    padding-block: clamp(3.5rem, 9vh, 6rem) var(--s-7);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tete__eyebrow {
+    color: var(--ink-3);
+  }
+
+  .tete__titre {
+    font-size: var(--t-2xl);
+    margin: var(--s-4) 0 var(--s-5);
+  }
+
+  .tete__chapeau {
+    font-size: var(--t-md);
+    color: var(--ink-2);
+    max-width: 54ch;
+  }
+
+  .liste {
+    padding-block: var(--s-8);
+  }
+
+  .appareil {
+    padding-block: var(--s-7);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .appareil:first-child {
+    padding-top: 0;
+  }
+
+  .appareil__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+
+  .appareil__cat {
+    color: var(--ink-3);
+  }
+
+  .appareil__nom {
+    font-size: var(--t-xl);
+    margin: var(--s-2) 0;
+  }
+
+  .appareil__constructeur {
+    font-size: var(--t-sm);
+    color: var(--ink-2);
+  }
+
+  .appareil__chiffre {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .appareil__valeur {
+    font-size: var(--t-2xl);
+    line-height: 1;
+    color: var(--brass); /* the stamped red, in registre B */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .appareil__unite {
+    color: var(--ink-3);
+    margin-top: var(--s-2);
+    max-width: 12ch;
+  }
+
+  .appareil__equivalence {
+    margin-top: var(--s-5);
+    font-size: var(--t-md);
+    color: var(--ink);
+    max-width: 44ch;
+  }
+
+  .appareil__equivalence b {
+    color: var(--brass);
+    font-weight: 600;
+  }
+
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--s-4);
+    margin: var(--s-6) 0 0;
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .specs dt {
+    color: var(--ink-3);
+    margin-bottom: var(--s-2);
+  }
+
+  .specs dd {
+    margin: 0;
+    font-size: var(--t-sm);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    padding-block: var(--s-8) var(--s-9);
+    border-top: 1px solid var(--rule);
+  }
+
+  .note__phrase {
+    font-size: var(--t-lg);
+    line-height: 1.26;
+    max-width: 34ch;
+    margin-bottom: var(--s-6);
+  }
+
+  .note__points {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding-left: 1.1rem;
+    max-width: 54ch;
+    color: var(--ink-2);
+  }
+
+  .note__points b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .note__points li::marker {
+    color: var(--ink-3);
+  }
+
+  .note__liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-7);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  .note__liens a {
+    color: var(--brass);
+  }
+
+  @media (max-width: 34rem) {
+    .appareil__chiffre {
+      align-items: flex-start;
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,330 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import { SOURCES, MODES, CHIFFRES } from '~/data/emissions';
+
+/**
+ * Sources et méthodologie.
+ *
+ * Every figure on the site is listed here with its origin, and every claim on
+ * /resultats links back to the matching anchor. A number on a satire site gets
+ * read adversarially — which is the point, so it had better hold.
+ */
+
+const lignes = [
+  ...MODES.map((m) => ({
+    affirmation: m.libelle,
+    chiffre: `${m.affichage} gCO₂e/pass.·km`,
+    source: m.source,
+    note: m.note,
+  })),
+  {
+    affirmation: 'Écart jet privé / train',
+    chiffre: CHIFFRES.versusTrain.valeur,
+    source: CHIFFRES.versusTrain.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Une heure de vol en jet privé',
+    chiffre: CHIFFRES.heureDeVol.valeur,
+    source: CHIFFRES.heureDeVol.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Empreinte annuelle moyenne, résident de l’UE',
+    chiffre: CHIFFRES.empreinteEuropeenne.valeur,
+    source: CHIFFRES.empreinteEuropeenne.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Émissions mondiales des jets privés, 2023',
+    chiffre: CHIFFRES.mondial2023.valeur,
+    source: CHIFFRES.mondial2023.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Évolution sur dix ans',
+    chiffre: CHIFFRES.croissance.valeur,
+    source: CHIFFRES.croissance.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Part dans les émissions de l’aviation civile',
+    chiffre: CHIFFRES.partAviation.valeur,
+    source: CHIFFRES.partAviation.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Part de la population responsable de la moitié des émissions de l’aviation',
+    chiffre: CHIFFRES.unPourCent.valeur,
+    source: CHIFFRES.unPourCent.source,
+    note: 'Chiffre 2018.',
+  },
+  {
+    affirmation: 'Part de l’humanité n’ayant jamais pris l’avion',
+    chiffre: CHIFFRES.jamaisVole.valeur,
+    source: CHIFFRES.jamaisVole.source,
+    note: undefined,
+  },
+  {
+    affirmation: 'Surcoût d’un siège en classe affaires',
+    chiffre: CHIFFRES.classeAffaires.valeur,
+    source: CHIFFRES.classeAffaires.source,
+    note: 'Par rapport à un siège en classe économique.',
+  },
+  {
+    affirmation: 'Kérosène brûlé',
+    chiffre: CHIFFRES.kerosene.valeur,
+    source: CHIFFRES.kerosene.source,
+    note: 'Facteur de combustion directe, par litre. Sert au calcul des émissions horaires sur la page « Les appareils ».',
+  },
+];
+---
+
+<Base
+  titre="Sources et méthodologie"
+  description="D'où viennent les chiffres cités sur ce site, et comment ils ont été utilisés."
+  registre="refus"
+>
+  <Entete slot="entete" />
+
+  <section class="tete">
+    <div class="page page--narrow">
+      <p class="label tete__eyebrow">Méthodologie</p>
+      <h1 class="display tete__titre">D’où viennent ces chiffres.</h1>
+      <p class="tete__chapeau">
+        Tous les ordres de grandeur cités sur ce site proviennent de trois sources publiques. Nous
+        n’avons calculé l’empreinte d’aucun trajet en particulier&nbsp;: les facteurs retenus sont
+        génériques, exprimés par passager et par kilomètre, et présentés en fourchettes lorsque les
+        publications en donnent une.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Les chiffres</h2>
+      <div class="scroll-x">
+        <table class="tableau">
+          <thead>
+            <tr>
+              <th scope="col">Affirmation</th>
+              <th scope="col">Valeur retenue</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              lignes.map((l) => (
+                <tr>
+                  <th scope="row">
+                    {l.affirmation}
+                    {l.note && <span class="tableau__note">{l.note}</span>}
+                  </th>
+                  <td class="num">{l.chiffre}</td>
+                  <td>
+                    <a href={`#${l.source}`}>{SOURCES[l.source]?.organisme}</a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Les références</h2>
+      <ol class="references">
+        {
+          Object.values(SOURCES).map((s) => (
+            <li class="reference" id={s.cle}>
+              <p class="reference__organisme label">{s.organisme}</p>
+              <p class="reference__titre">{s.titre}</p>
+              <p class="reference__meta">
+                {s.annee} ·{' '}
+                <a href={s.url} rel="noopener noreferrer" target="_blank">
+                  Consulter la publication
+                </a>
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Ce que nous n’avons pas fait</h2>
+      <ul class="limites">
+        <li>
+          Nous n’avons modélisé <b>aucun appareil en particulier</b>. La consommation réelle varie
+          avec la masse, l’altitude, la météo et la longueur de l’étape.
+        </li>
+        <li>
+          Nous n’avons calculé l’empreinte d’<b>aucun trajet précis</b>. Le site ne propose jamais de
+          trajet&nbsp;; la question ne se pose donc pas.
+        </li>
+        <li>
+          Nous n’avons retenu <b>aucune précision trompeuse</b>. Là où les publications donnent une
+          fourchette, nous affichons la fourchette. Là où nous devions trancher pour tracer un
+          graphique, nous avons retenu l’hypothèse la plus favorable au jet privé.
+        </li>
+        <li>
+          Nous n’avons pas intégré les <b>effets non-CO₂</b> de l’aviation en haute altitude
+          (traînées de condensation, oxydes d’azote), qui augmenteraient encore l’écart.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .tete {
+    padding-block: clamp(3.5rem, 9vh, 6rem) var(--s-7);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tete__eyebrow {
+    color: var(--brass);
+  }
+
+  .tete__titre {
+    font-size: var(--t-2xl);
+    margin: var(--s-4) 0 var(--s-5);
+  }
+
+  .tete__chapeau {
+    font-size: var(--t-md);
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .bloc {
+    padding-block: var(--s-8);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .bloc__titre {
+    font-size: var(--t-lg);
+    margin-bottom: var(--s-6);
+  }
+
+  .tableau {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 34rem;
+    font-size: var(--t-sm);
+    text-align: left;
+  }
+
+  .tableau th[scope='col'] {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 0 var(--s-4) var(--s-3) 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .tableau th[scope='row'] {
+    font-weight: 500;
+    color: var(--ink);
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    vertical-align: top;
+  }
+
+  .tableau td {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    border-bottom: 1px solid var(--rule-soft);
+    color: var(--ink-2);
+    vertical-align: top;
+  }
+
+  .tableau th[scope='row'] {
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .tableau__note {
+    display: block;
+    margin-top: var(--s-1);
+    font-weight: 400;
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  .num {
+    font-family: var(--f-mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .tableau a,
+  .reference a {
+    color: var(--brass);
+  }
+
+  .references {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-5);
+    counter-reset: ref;
+  }
+
+  .reference {
+    padding-left: var(--s-5);
+    border-left: 2px solid var(--rule);
+    scroll-margin-top: 6rem;
+  }
+
+  .reference:target {
+    border-left-color: var(--brass);
+  }
+
+  .reference__organisme {
+    color: var(--ink-3);
+  }
+
+  .reference__titre {
+    margin-top: var(--s-2);
+    font-size: var(--t-md);
+    color: var(--ink);
+    max-width: 46ch;
+  }
+
+  .reference__meta {
+    margin-top: var(--s-2);
+    font-size: var(--t-sm);
+    color: var(--ink-3);
+  }
+
+  .limites {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding-left: 1.1rem;
+    max-width: 52ch;
+    color: var(--ink-2);
+  }
+
+  .limites b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .limites li::marker {
+    color: var(--ink-3);
+  }
+</style>

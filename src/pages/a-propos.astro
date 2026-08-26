@@ -1,0 +1,236 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import { SOURCES } from '~/data/emissions';
+
+/**
+ * À propos.
+ *
+ * The one page with no act on it. Everywhere else the guide plays it straight;
+ * here it says plainly what the site is and why it exists. Linked from every
+ * footer so that anyone who wonders can find out in one click — which is what
+ * keeps the deadpan on the right side of the line.
+ *
+ * No irony in this file. Resist the urge.
+ */
+---
+
+<Base
+  titre="À propos"
+  description="Ce site est une satire. Il ne vend aucun vol, ne prend aucune réservation, et n'existe que pour une raison."
+  registre="refus"
+>
+  <Entete slot="entete" />
+
+  <section class="tete">
+    <div class="page page--narrow">
+      <p class="label tete__eyebrow">À propos</p>
+      <h1 class="display tete__titre">Ce site est une satire.</h1>
+      <p class="tete__chapeau">
+        Escapades Jet Privé n’est pas une agence, pas un courtier et pas un magazine. C’est un site
+        de campagne déguisé en guide de voyage de luxe, et rien de ce qu’il propose n’est réel.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Ce qu’il n’est pas</h2>
+      <ul class="liste">
+        <li>
+          <b>Il ne vend rien.</b> Aucun vol, aucun devis, aucune réservation. Il n’existe ni
+          formulaire de contact, ni adresse électronique, ni numéro de téléphone, et cela n’est pas
+          un oubli.
+        </li>
+        <li>
+          <b>La marque est inventée.</b> Elle n’emprunte le nom, le logo ni les images d’aucun
+          opérateur, courtier ou publication existants. Toute ressemblance serait fortuite et non
+          souhaitée.
+        </li>
+        <li>
+          <b>Les témoignages sont fictifs.</b> Ils sont composés, signés d’initiales, et associés à
+          aucune personne réelle — c’est pourquoi vous n’y verrez jamais de visage.
+        </li>
+        <li>
+          <b>Le moteur de recherche ne cherche rien.</b> Il ne consulte aucune base, aucun
+          opérateur, aucune disponibilité. Il ne renvoie jamais de résultat, quelle que soit votre
+          demande, et c’est tout l’objet du site.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Ce qui est vrai</h2>
+      <p class="texte">
+        Les chiffres. Tous, sans exception. Ils proviennent de l’ADEME, de Transport &amp;
+        Environment, de l’ICCT et de Stay Grounded, ils sont cités avec leur source sur la page
+        <a href="/sources">Sources et méthodologie</a>, et chacun est présenté en fourchette
+        lorsque la publication en donne une.
+      </p>
+      <p class="texte">
+        Là où il fallait trancher pour tracer un graphique, nous avons systématiquement retenu
+        l’hypothèse la plus favorable au jet privé. Les effets non-CO₂ de l’aviation en altitude ne
+        sont pas comptés. Les appareils sont supposés pleins, ce qu’ils sont rarement. L’écart réel
+        est donc plus grand que celui que montre ce site.
+      </p>
+      <p class="texte">
+        Les caractéristiques techniques des appareils sont celles publiées par leurs constructeurs.
+        Les itinéraires ferroviaires et maritimes existent&nbsp;; leurs durées sont indicatives.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Pourquoi</h2>
+      <p class="texte">
+        Parce qu’un vol en jet privé émet cinq à quatorze fois plus de CO₂ par passager qu’un vol de
+        ligne, et environ cinquante fois plus qu’un trajet équivalent en train. Parce qu’en 2023, les
+        jets privés ont rejeté plus de gaz à effet de serre que l’ensemble des vols au départ de
+        Heathrow. Parce qu’en 2018, un pour cent de la population mondiale était responsable de la
+        moitié des émissions de l’aviation, tandis que quatre personnes sur cinq n’avaient jamais
+        pris l’avion.
+      </p>
+      <p class="texte">
+        Le secteur se vend comme un art de vivre. Il nous a semblé utile de lui emprunter sa langue,
+        sa mise en page et ses photographies, puis de le laisser répondre lui-même à la seule
+        question qui compte.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc bloc--fin">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Pour aller plus loin</h2>
+      <ul class="liens">
+        <li>
+          <a href="/sources">Sources et méthodologie</a>
+          <span>Tous les chiffres du site, avec leur origine.</span>
+        </li>
+        <li>
+          <a href={SOURCES.stayGrounded.url} rel="noopener noreferrer" target="_blank">
+            Rester sur Terre
+          </a>
+          <span>La branche française de Stay Grounded, dont la fiche sur les jets privés a servi
+            de point de départ à ce site.</span>
+        </li>
+        <li>
+          <a href={SOURCES.icct.url} rel="noopener noreferrer" target="_blank">ICCT</a>
+          <span>Le premier inventaire mondial des émissions de l’aviation d’affaires.</span>
+        </li>
+      </ul>
+      <p class="reutilisation">
+        Le code de ce site est libre de reprise. Les chiffres appartiennent à ceux qui les ont
+        établis&nbsp;; citez-les.
+      </p>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .tete {
+    padding-block: clamp(3.5rem, 9vh, 6rem) var(--s-7);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tete__eyebrow {
+    color: var(--brass);
+  }
+
+  .tete__titre {
+    font-size: var(--t-2xl);
+    margin: var(--s-4) 0 var(--s-5);
+    color: var(--brass);
+  }
+
+  .tete__chapeau {
+    font-size: var(--t-md);
+    color: var(--ink);
+    max-width: 52ch;
+  }
+
+  .bloc {
+    padding-block: var(--s-8);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .bloc--fin {
+    border-bottom: none;
+  }
+
+  .bloc__titre {
+    font-size: var(--t-lg);
+    margin-bottom: var(--s-5);
+  }
+
+  .liste {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    padding-left: 1.1rem;
+    max-width: 56ch;
+    color: var(--ink-2);
+  }
+
+  .liste b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .liste li::marker {
+    color: var(--ink-3);
+  }
+
+  .texte {
+    color: var(--ink-2);
+    max-width: 56ch;
+    margin-bottom: var(--s-4);
+  }
+
+  .texte a {
+    color: var(--brass);
+  }
+
+  .liens {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    max-width: 56ch;
+  }
+
+  .liens li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .liens a {
+    color: var(--brass);
+    font-size: var(--t-md);
+  }
+
+  .liens span {
+    font-size: var(--t-sm);
+    color: var(--ink-3);
+  }
+
+  .reutilisation {
+    margin-top: var(--s-7);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+    max-width: 48ch;
+  }
+</style>

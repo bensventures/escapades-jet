@@ -1,0 +1,197 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import { SITE } from '~/consts';
+
+/**
+ * Mentions légales.
+ *
+ * Required of every French website by the LCEN (loi n° 2004-575, art. 6-III).
+ *
+ * ────────────────────────────────────────────────────────────────────────────
+ * À COMPLÉTER AVANT MISE EN LIGNE — the placeholders below are not legally
+ * sufficient as they stand.
+ *
+ * Note on anonymity: art. 6-III-2 lets a *non-professional* individual publisher
+ * withhold their name, address and telephone number from the public, on the
+ * condition that they have communicated those details to their host (Vercel)
+ * and that the site names the host. `EDITEUR.anonyme = true` renders that
+ * version. Set it to false and fill in `EDITEUR.nom` to be named publicly.
+ *
+ * Verify the host's legal address against Vercel's own legal page before
+ * publishing — it has changed more than once.
+ * ────────────────────────────────────────────────────────────────────────────
+ */
+
+const EDITEUR = {
+  anonyme: true,
+  /** Only rendered when `anonyme` is false. */
+  nom: '[[ NOM DE L’ÉDITEUR ]]',
+  /** Required in both cases. */
+  directeurPublication: '[[ DIRECTEUR DE LA PUBLICATION ]]',
+  contact: '[[ ADRESSE DE CONTACT ]]',
+};
+
+const HEBERGEUR = {
+  nom: 'Vercel Inc.',
+  adresse: '[[ ADRESSE À VÉRIFIER SUR VERCEL.COM ]]',
+  pays: 'États-Unis',
+  site: 'https://vercel.com',
+};
+
+const maj = new Date().toLocaleDateString('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<Base
+  titre="Mentions légales"
+  description="Éditeur, hébergeur et conditions d'utilisation du site escapadesjetprive.fr."
+  registre="refus"
+  noindex
+>
+  <Entete slot="entete" />
+
+  <section class="tete">
+    <div class="page page--narrow">
+      <p class="label tete__eyebrow">Informations légales</p>
+      <h1 class="display tete__titre">Mentions légales.</h1>
+      <p class="tete__maj label">Dernière mise à jour&nbsp;: {maj}</p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Nature du site</h2>
+      <p class="texte">
+        {SITE.domaine} est une œuvre satirique à visée informative et militante. Il ne constitue ni
+        une offre commerciale, ni une activité d’intermédiation, ni un service de réservation. Il ne
+        vend aucun vol, n’émet aucun devis et n’enregistre aucune commande.
+      </p>
+      <p class="texte">
+        La marque « Escapades Jet Privé » est fictive. Elle n’est affiliée à aucun opérateur,
+        courtier, compagnie ou publication existants, et n’utilise ni leur dénomination, ni leurs
+        marques, ni leurs visuels. Les témoignages présentés sont fictifs et ne correspondent à
+        aucune personne réelle. Les caractéristiques techniques des aéronefs proviennent des
+        documentations publiques de leurs constructeurs, cités nommément à titre d’information.
+      </p>
+      <p class="texte">
+        Les chiffres environnementaux et leurs sources sont détaillés sur la page
+        <a href="/sources">Sources et méthodologie</a>. La démarche du site est exposée sur la page
+        <a href="/a-propos">À propos</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Données personnelles et cookies</h2>
+      <p class="texte">
+        Ce site ne dépose <b>aucun cookie</b>, n’utilise <b>aucun outil de mesure d’audience</b> et
+        ne collecte <b>aucune donnée personnelle</b>. Il ne comporte aucun formulaire de contact,
+        aucune inscription et aucun espace de commentaires.
+      </p>
+      <p class="texte">
+        Les polices de caractères sont hébergées sur le site lui-même&nbsp;: aucune requête n’est
+        adressée à un service tiers lors de la consultation des pages. Les critères de recherche que
+        vous sélectionnez restent dans l’adresse de la page et ne sont enregistrés nulle part.
+      </p>
+      <p class="texte">
+        L’hébergeur est susceptible de conserver des journaux de connexion techniques, dans les
+        conditions et pour les durées prévues par la réglementation applicable.
+      </p>
+    </div>
+  </section>
+
+  <section class="bloc bloc--fin">
+    <div class="page page--narrow">
+      <h2 class="display bloc__titre">Propriété intellectuelle</h2>
+      <p class="texte">
+        Les textes et le code de ce site peuvent être repris et adaptés librement, y compris à des
+        fins de campagne. Les données chiffrées demeurent la propriété des organismes qui les ont
+        établies et doivent être citées avec leur source.
+      </p>
+    </div>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .tete {
+    padding-block: clamp(3.5rem, 9vh, 6rem) var(--s-6);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tete__eyebrow {
+    color: var(--ink-3);
+  }
+
+  .tete__titre {
+    font-size: var(--t-xl);
+    margin: var(--s-4) 0 var(--s-4);
+  }
+
+  .tete__maj {
+    color: var(--ink-3);
+  }
+
+  .bloc {
+    padding-block: var(--s-7);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .bloc--fin {
+    border-bottom: none;
+    padding-bottom: var(--s-9);
+  }
+
+  .bloc__titre {
+    font-size: var(--t-md);
+    margin-bottom: var(--s-4);
+  }
+
+  .texte {
+    color: var(--ink-2);
+    max-width: 58ch;
+    margin-bottom: var(--s-4);
+    font-size: var(--t-sm);
+    line-height: 1.65;
+  }
+
+  .texte b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .texte a {
+    color: var(--brass);
+  }
+
+  .fiche {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--s-4);
+    margin: var(--s-5) 0 0;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .fiche dt {
+    color: var(--ink-3);
+    margin-bottom: var(--s-2);
+  }
+
+  .fiche dd {
+    margin: 0;
+    font-size: var(--t-sm);
+    color: var(--ink);
+  }
+
+  .fiche a {
+    color: var(--brass);
+  }
+</style>

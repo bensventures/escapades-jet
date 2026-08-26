@@ -1,0 +1,173 @@
+---
+import Base from '~/layouts/Base.astro';
+import Entete from '~/components/Entete.astro';
+import PiedDePage from '~/components/PiedDePage.astro';
+import Alternatives from '~/components/Alternatives.astro';
+import { DESTINATIONS, type Destination } from '~/data/destinations';
+import { SOURCES } from '~/data/emissions';
+
+/**
+ * Une destination.
+ *
+ * Registre B, de bout en bout. The seduction lives on the homepage cards and
+ * the catalogue — the card sells, this page refuses. Putting the brochure copy
+ * here as well made the page argue against itself, and made the argument
+ * arrive far too late to be read.
+ *
+ * The verdict is unconditional and in the present tense. « Nous ne
+ * recommandons plus » would concede that it was once reasonable. It was not.
+ */
+
+export function getStaticPaths() {
+  return DESTINATIONS.map((destination) => ({
+    params: { slug: destination.slug },
+    props: { destination },
+  }));
+}
+
+interface Props {
+  destination: Destination;
+}
+
+const { destination: d } = Astro.props;
+const index = DESTINATIONS.findIndex((x) => x.slug === d.slug);
+const suivante = DESTINATIONS[(index + 1) % DESTINATIONS.length]!;
+---
+
+<Base
+  titre={d.nom}
+  description={`Rejoindre ${d.nom} en jet privé n'a aucun sens. Voici pourquoi, et comment s'y rendre autrement.`}
+  registre="refus"
+>
+  <Entete slot="entete" />
+
+  <!-- ============================ LE VERDICT ======================== -->
+  <section class="verdict">
+    <div class="page page--narrow">
+      <p class="label verdict__meta">
+        <span>{d.nom}</span>
+        <span aria-hidden="true">·</span>
+        <span>{d.code}</span>
+        <span aria-hidden="true">·</span>
+        <span>{d.region}, {d.pays}</span>
+      </p>
+
+      <h1 class="display verdict__titre">
+        Rejoindre {d.nom} en jet privé n’a aucun sens.
+      </h1>
+
+      <p class="verdict__sous">Cela n’en a jamais eu. Ne le faites pas.</p>
+
+      <p class="verdict__texte">
+        Un jet privé émet cinq à quatorze fois plus de CO₂ par passager qu’un avion de ligne, et
+        environ cinquante fois plus qu’un train. Une heure de vol représente à peu près deux tonnes
+        de CO₂ — près d’un quart de l’empreinte carbone annuelle d’un résident européen. Aucun
+        week-end ne justifie cela, et le nôtre pas davantage que le vôtre.
+      </p>
+
+      <p class="verdict__liens">
+        <a href="/resultats">Le détail des chiffres</a>
+        <span aria-hidden="true">·</span>
+        <a href={`/sources#${SOURCES.te.cle}`}>Nos sources</a>
+      </p>
+    </div>
+  </section>
+
+  <Alternatives slug={d.slug} titre={`Rejoindre ${d.nom} autrement`} />
+
+  <!-- =========================== SUIVANTE ========================== -->
+  <section class="suivante">
+    <a class="suivante__lien" href={`/destinations/${suivante.slug}`}>
+      <div class="page suivante__inner">
+        <span class="label suivante__label">Destination suivante</span>
+        <span class="display suivante__nom">{suivante.nom}</span>
+      </div>
+    </a>
+  </section>
+
+  <PiedDePage slot="pied" />
+</Base>
+
+<style>
+  .verdict {
+    padding-block: clamp(4rem, 11vh, 7rem) var(--s-9);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .verdict__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    color: var(--ink-3);
+  }
+
+  .verdict__titre {
+    font-size: var(--t-2xl);
+    line-height: 1.04;
+    max-width: 20ch;
+    margin: var(--s-5) 0 var(--s-4);
+    color: var(--brass); /* the stamped red, in registre B */
+  }
+
+  .verdict__sous {
+    font-family: var(--f-display);
+    font-size: var(--t-lg);
+    line-height: 1.24;
+    color: var(--ink);
+    max-width: 26ch;
+  }
+
+  .verdict__texte {
+    margin-top: var(--s-6);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .verdict__liens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  .verdict__liens a {
+    color: var(--brass);
+  }
+
+  /* --------------------------- la suivante --------------------------- */
+
+  .suivante__lien {
+    display: block;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    transition: background var(--dur) var(--ease-out);
+  }
+
+  .suivante__lien:hover {
+    background: var(--ground);
+  }
+
+  .suivante__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-7);
+  }
+
+  .suivante__label {
+    color: var(--ink-3);
+  }
+
+  .suivante__nom {
+    font-size: var(--t-2xl);
+  }
+</style>

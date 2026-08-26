@@ -1,0 +1,229 @@
+---
+import { ALTERNATIVES, LIBELLE_MODE, type Alternative } from '~/data/alternatives';
+import { destinationParSlug } from '~/data/destinations';
+
+/**
+ * Le virage constructif.
+ *
+ * Renders one itinerary, or all of them when no slug is given. Where the
+ * overland journey takes days, the card says so rather than pretending —
+ * `weekend: false` is surfaced, not hidden.
+ */
+
+interface Props {
+  slug?: string;
+  titre?: string;
+}
+
+const { slug, titre = 'Comment s’y rendre autrement' } = Astro.props;
+
+const liste: Alternative[] = slug
+  ? ALTERNATIVES.filter((a) => a.slug === slug)
+  : ALTERNATIVES;
+
+const chapeau =
+  liste.length === 1
+    ? 'Elle reste parfaitement accessible. Simplement pas en deux heures, et pas seul à bord.'
+    : 'Toutes ces destinations restent accessibles. Simplement pas en deux heures, et pas seul à bord.';
+---
+
+<section class="alternatives">
+  <div class="page page--narrow">
+    <p class="label alternatives__eyebrow">La suggestion</p>
+    <h2 class="display alternatives__titre">{titre}</h2>
+    <p class="alternatives__chapeau">{chapeau}</p>
+
+    <ul class="itineraires">
+      {
+        liste.map((alt) => {
+          const dest = destinationParSlug(alt.slug);
+          return (
+            <li class:list={['itineraire', { 'itineraire--long': !alt.weekend }]}>
+              <div class="itineraire__tete">
+                <h3 class="display itineraire__nom">{dest?.nom ?? alt.slug}</h3>
+                <p class="itineraire__total label">
+                  <span>{alt.total}</span>
+                  <span class:list={['fanion', alt.weekend ? 'fanion--ok' : 'fanion--long']}>
+                    {alt.weekend ? 'Faisable en week-end' : 'Pas en week-end'}
+                  </span>
+                </p>
+              </div>
+
+              <ol class="etapes">
+                {alt.etapes.map((e) => (
+                  <li class="etape">
+                    <span class="etape__mode label">{LIBELLE_MODE[e.mode]}</span>
+                    <span class="etape__trajet">
+                      {e.de} <span class="etape__fleche" aria-hidden="true">→</span> {e.a}
+                    </span>
+                    <span class="etape__duree">{e.duree}</span>
+                    {e.operateur && <span class="etape__operateur">{e.operateur}</span>}
+                  </li>
+                ))}
+              </ol>
+
+              <p class="itineraire__verdict">{alt.verdict}</p>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <p class="alternatives__note">
+      Durées indicatives, variables selon la saison, le jour et les correspondances.
+    </p>
+  </div>
+</section>
+
+<style>
+  .alternatives {
+    padding-block: var(--s-9);
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+  }
+
+  .alternatives__eyebrow {
+    color: var(--brass);
+  }
+
+  .alternatives__titre {
+    font-size: var(--t-xl);
+    margin: var(--s-3) 0 var(--s-4);
+  }
+
+  .alternatives__chapeau {
+    color: var(--ink-2);
+    max-width: 46ch;
+    margin-bottom: var(--s-8);
+  }
+
+  .itineraires {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-7);
+  }
+
+  .itineraire {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .itineraire__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-5);
+  }
+
+  .itineraire__nom {
+    font-size: var(--t-lg);
+  }
+
+  .itineraire__total {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    color: var(--ink-3);
+    font-size: 0.5625rem;
+  }
+
+  .fanion {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid currentColor;
+  }
+
+  .fanion--ok {
+    color: var(--brass);
+  }
+
+  .fanion--long {
+    color: var(--ink-3);
+  }
+
+  /* One row per leg: mode, route, duration — reads as a timetable. */
+  .etapes {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--s-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+
+  .etape {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    gap: var(--s-2) var(--s-4);
+    align-items: baseline;
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .etape__mode {
+    color: var(--ink-3);
+    font-size: 0.5625rem;
+  }
+
+  .etape__trajet {
+    font-size: var(--t-sm);
+    color: var(--ink);
+  }
+
+  .etape__fleche {
+    color: var(--ink-3);
+    margin-inline: 0.15rem;
+  }
+
+  .etape__duree {
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .etape__operateur {
+    grid-column: 2 / -1;
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  .itineraire__verdict {
+    font-size: var(--t-md);
+    line-height: 1.5;
+    color: var(--ink-2);
+    max-width: 48ch;
+  }
+
+  .itineraire--long .itineraire__verdict {
+    color: var(--ink);
+  }
+
+  .alternatives__note {
+    margin-top: var(--s-7);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--rule-soft);
+    font-size: var(--t-xs);
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 34rem) {
+    .etape {
+      grid-template-columns: 1fr auto;
+    }
+
+    .etape__mode {
+      grid-column: 1 / -1;
+    }
+
+    .etape__operateur {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
